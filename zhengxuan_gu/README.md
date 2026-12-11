@@ -32,6 +32,7 @@
 - [Word 实验说明](initial_function_comparison/report/更换初始函数后的漂移扩散求解比较.docx)
 - [终态精度与成本表](initial_function_comparison/results/terminal_comparison.csv)
 - [原始结果与训练模型](initial_function_comparison/results/)
+- [报告补充实验的代码、模型和复现步骤](pinn_feasibility/README.md)，含非负性、输出截零和未见峰位置测试。
 
 ## 依赖与运行顺序
 
