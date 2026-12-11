@@ -5,7 +5,7 @@
 ## 分工
 
 - **Guisheng Dai**：负责前两种解法——反向吸收随机游走（Monte Carlo）和 Gaussian 宽核直接卷积，包括 R 参考实现、Rcpp/RcppArmadillo 核心、OpenMP 并行、边界处理、正确性验证、精度与性能实验，以及对应报告和演示稿。全部工作独立放在 [`guisheng-dai/`](guisheng-dai/)。
-- **zhengxuan_gu**：负责后两种解法——有限差分法和物理信息神经网络（PINN），提出三种差分格式的网格精度与耗时对比、PINN 训练改进对比及更换初值的实验安排。个人成果统一放在 [`zhengxuan_gu/`](zhengxuan_gu/)，包含有限差分、PINN、更换初值的跨方法对照、原始结果、训练模型及 Word 实验说明。
+- **zhengxuan_gu**：负责有限差分法和物理信息神经网络（PINN）。比较三种差分格式的精度与耗时，检验 PINN 的训练策略，并通过更换初值考察误差、解的非负性及对未见峰位置的预测能力。[个人实验与复现说明](zhengxuan_gu/README.md)
 
 `idea.md` 是共同的项目设想。两部分工作应统一物理问题、参数、初边值、查询位置和误差定义，合作者可在自己的独立目录中继续开发。
 
@@ -42,6 +42,11 @@ PINN 部分比较原始 Adam、继续 Adam 和 Adam 后接 L-BFGS，并考察软
 - [更换初值的对比实验](zhengxuan_gu/initial_function_comparison/README.md) · [Word 实验说明](zhengxuan_gu/initial_function_comparison/report/更换初始函数后的漂移扩散求解比较.docx)
 - [三部分合并审阅版 Word](zhengxuan_gu/report/漂移扩散方程实验报告（有限差分与PINN合并审阅版）.docx)
 - [个人实验总入口与运行顺序](zhengxuan_gu/README.md)
+
+**一维 PINN 补充实验。** 对三个非负峰形初值，分别检验将已有预测中的负值截为零和在训练时将非负性写入输出公式的效果。另固定峰宽，在五个峰位置上共同训练一个网络，冻结权重后分别测试训练范围内、外的新位置。
+
+- [补充实验代码、模型与复现步骤](zhengxuan_gu/pinn_feasibility/README.md) · [结果对比图](zhengxuan_gu/pinn_feasibility/figures/pinn_results.png)
+- [非负约束前后的误差与负值统计](zhengxuan_gu/pinn_feasibility/nonnegative/grouped_snapshots.csv) · [未见峰位置的预测误差](zhengxuan_gu/pinn_feasibility/conditional/results/heldout_summary.csv)
 
 各部分的工作分工、复用内容、工具使用与验证方式见对应目录的 README。
 
