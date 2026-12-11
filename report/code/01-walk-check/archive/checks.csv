@@ -1,0 +1,3 @@
+test,passed,detail
+R_Rcpp_same_stream,TRUE,
+MC_discrete_expectation,TRUE,absolute_z 0.0502879

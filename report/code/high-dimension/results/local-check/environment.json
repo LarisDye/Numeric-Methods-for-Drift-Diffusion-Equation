@@ -1,0 +1,17 @@
+{
+  "device": "cpu",
+  "mode": "check",
+  "start_utc": "2026-12-09T15:53:36.278644+00:00",
+  "python": "3.14.10",
+  "system": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "torch": "2.15.0",
+  "numpy": "2.5.5",
+  "cuda": null,
+  "cpu_threads": 1,
+  "source_sha256": {
+    "run.py": "54d7613a78f720fc5fb9731937de8c69e6de2c30615818384f0cf09a229bcf3a",
+    "fd_solver.py": "0f97d7fe169eb4af4feb7c7eba55967464520644021bc229b45fde67f72d35dd",
+    "pinn_solver.py": "50e5d4e3706ea7d809fb93d6bea9562044c218d7aaa3c059d45ba9aa5ac6a9ee",
+    "problem.py": "9b2dbc58caacf691d46c796f077f19c5e7e8fbc7706ee55918ed997355006e93"
+  }
+}

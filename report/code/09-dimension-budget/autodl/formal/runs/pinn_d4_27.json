@@ -1,0 +1,36 @@
+[
+  {
+    "stage": "adam",
+    "adam_steps": 2000,
+    "lbfgs_iterations": 0,
+    "lbfgs_closure_evaluations": 0,
+    "setup_seconds": 0.0016225529834628105,
+    "train_seconds": 58.02922074776143,
+    "query_seconds": 0.0006408644840121269,
+    "warm_query_seconds": 0.0005813594907522202,
+    "total_seconds": 58.0314841652289,
+    "peak_bytes": 36599296,
+    "seed": 27,
+    "d": 4,
+    "method": "pinn",
+    "rmse": 0.00211763100377433,
+    "relative_rmse": 0.035106518208666775
+  },
+  {
+    "stage": "lbfgs",
+    "adam_steps": 2000,
+    "lbfgs_iterations": 400,
+    "lbfgs_closure_evaluations": 461,
+    "setup_seconds": 0.0018320763483643532,
+    "train_seconds": 74.54252788424492,
+    "query_seconds": 0.0008199363946914673,
+    "warm_query_seconds": 0.0005455994978547096,
+    "total_seconds": 74.54517989698797,
+    "peak_bytes": 37835776,
+    "seed": 27,
+    "d": 4,
+    "method": "pinn",
+    "rmse": 0.00042804288117849606,
+    "relative_rmse": 0.0070961820899862775
+  }
+]

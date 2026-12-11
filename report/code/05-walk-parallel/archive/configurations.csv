@@ -1,0 +1,6 @@
+"sweep","N","n","M","p","backend","config_id"
+"parallel",64,512,65536,1,"serial","parallel_serial_N64_n512_p1"
+"parallel",64,512,65536,1,"openmp","parallel_openmp_N64_n512_p1"
+"parallel",64,512,65536,2,"openmp","parallel_openmp_N64_n512_p2"
+"parallel",64,512,65536,4,"openmp","parallel_openmp_N64_n512_p4"
+"parallel",64,512,65536,8,"openmp","parallel_openmp_N64_n512_p8"
