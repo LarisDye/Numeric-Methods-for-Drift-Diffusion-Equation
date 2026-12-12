@@ -1,0 +1,428 @@
+\documentclass[UTF8,10pt,a4paper]{ctexart}
+
+\usepackage[top=1.75cm,bottom=1.75cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=20pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,multirow,tabularx,array}
+\usepackage{graphicx,subcaption,caption}
+\usepackage{xcolor,fancyhdr,enumitem}
+\usepackage[unicode,colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+\definecolor{MidnightBlue}{HTML}{12356E}
+\definecolor{RuleGray}{HTML}{555555}
+\definecolor{BoxBg}{HTML}{F6F8FA}
+
+\ctexset{
+  section = {
+    format = \large\bfseries,
+    beforeskip = 0.85em plus 0.15em minus 0.1em,
+    afterskip = 0.4em plus 0.08em
+  },
+  subsection = {
+    format = \normalsize\bfseries,
+    beforeskip = 0.6em plus 0.1em minus 0.08em,
+    afterskip = 0.25em plus 0.05em
+  }
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=quad,
+  skip=4pt
+}
+\graphicspath{{./}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{RuleGray} 漂移扩散方程的数值求解与计算成本比较}
+\fancyhead[R]{\footnotesize\color{RuleGray} 《数据科学中的计算机技能》期末项目报告}
+\fancyfoot[C]{\footnotesize \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==================== Title & Abstract ====================
+\begin{center}
+  {\LARGE\bfseries 漂移扩散方程的数值求解与计算成本比较}\\[0.45em]
+  {\normalsize 戴桂升 \qquad 顾正煊}\\[0.2em]
+  {\small 《数据科学中的计算机技能》课程期末报告}
+\end{center}
+
+\vspace{-0.3em}
+\noindent\rule{\linewidth}{0.6pt}
+\vspace{-0.9em}
+
+\begin{quote}\small
+\noindent\textbf{摘\quad 要：}
+围绕独立多资产期权定价引出的常系数漂移扩散方程，本文统一实现并比较了三对角有限差分（显式 Euler、隐式 Euler 与 Crank--Nicolson）、逐步吸收的反向随机游走、经指数消漂移与周期奇延拓的高斯宽核直接卷积，以及结合硬约束/保非负输出构造与有限内存拟牛顿法（L-BFGS）精修的物理信息神经网络（PINN）。在一维解析基准与三种非负局部峰初值上，分别考察了时空离散误差抵消、抽样方差分解、核窗口截断及非物理负值修正与跨位置泛化；随后在固定误差门槛下比较一维至六维查询的计算成本。结果表明：一维规则区域查询中，宽核卷积与显式差分在微秒级即可达 $10^{-4}$ 精度；对同一组六维网格间散点，通用显式网格法在每轴 $16$ 段时的相对误差为 $2.91\%$，精修 PINN 以 $46.5\text{ MiB}$ 峰值显存（约为该网格配置的八分之一）达到 $1.87\%$；进一步利用该算例的可分离乘积结构，一维卷积查表在 $0.265\text{ ms}$ 内完成首批查询，相对误差降至 $0.76\%$。\\[0.3em]
+\noindent\textbf{关键词：}漂移扩散方程；有限差分；反向随机游走；高斯核卷积；物理信息神经网络（PINN）；计算成本
+\end{quote}
+
+\vspace{-0.85em}
+\noindent\rule{\linewidth}{0.4pt}
+\vspace{0.15em}
+
+% ==================== Section 1 ====================
+\section{问题背景与共同实验基准}
+
+\subsection{多资产期权定价与漂移扩散方程}
+设金融市场包含 $d$ 种相互独立且不付息的风险资产，风险中性测度下资产价格遵循几何布朗运动 $dS_{i,t} = r S_{i,t}dt + \sigma_i S_{i,t}dW_{i,t}$。对数价格 $\boldsymbol X_t = (\log S_{1,t},\dots,\log S_{d,t})^\top$ 由 It\^o 公式满足常系数随机微分方程 $d\boldsymbol X_t = \boldsymbol a\,dt + B\,d\boldsymbol W_t$，其中漂移向量 $\boldsymbol a = (r-\sigma_1^2/2,\dots,r-\sigma_d^2/2)^\top$，扩散协方差 $\Sigma = BB^\top = \operatorname{diag}(\sigma_1^2,\dots,\sigma_d^2)$。记 $t$ 为到期剩余时间，$f(\boldsymbol x)$ 为对数坐标下的到期支付函数，则未折现风险中性条件期望 $u(\boldsymbol x,t)=\mathbb E[f(\boldsymbol X_t)\mid \boldsymbol X_0=\boldsymbol x]$（当前期权价值 $V=e^{-rt}u$）由平稳独立增量的二阶空间 Taylor 展开导出后向漂移扩散方程~\cite{black1973}：
+\begin{equation}
+  u_t = \boldsymbol a^\top\nabla u + \operatorname{tr}(\boldsymbol D\nabla^2 u), \qquad \boldsymbol D = \tfrac{1}{2}\Sigma.
+  \label{eq:general_pde}
+\end{equation}
+当各方向扩散强度同为 $D>0$（即 $\boldsymbol D = DI$）时，扩散项简化为 $D\Delta u$。在实际计算中，每增加一种标的资产便增加一个空间维度，规则网格节点数按 $(N+1)^d$ 指数增长；同时下游任务既可能是求少数几个报价点，也可能是绘制整条终态曲线或在高维空间回答数千个网格间散点查询。这一背景促使我们在统一的精度准则下考察网格推进、路径抽样、核函数积分与无网格神经逼近的精度与资源权衡。
+
+\subsection{一维解析基准与技术实现栈}
+为精确剥离网格离散、随机抽样、核窗口截断与神经网络优化各自引入的误差，第 2--4 节共用如下具有闭式解的一维吸收零边界初边值问题。取 $a=0.2$、$D=0.05$、终时刻 $T=0.5$，在 $(x,t)\in(0,1)\times(0,T]$ 上求解
+\begin{equation}
+  u_t = a u_x + D u_{xx}, \qquad u(0,t)=u(1,t)=0, \qquad u(x,0)=f_0(x)=e^{-2x}\sin(\pi x),
+  \label{eq:1d_benchmark}
+\end{equation}
+其精确连续解为 $u_\star(x,t)=e^{-2x-(0.05\pi^2+0.2)t}\sin(\pi x)$。第 4.2 节进一步引入三种非负局部峰初值（由加权正弦级数与镜像热核积分双重独立生成参考解，最大互差 $2.39\times10^{-15}$），第 5 节扩展至 $d\in\{1,2,4,6\}$ 维超立方体 $[0,1]^d$。表~\ref{tab:tech_stack} 汇总了四类求解方法的核心机制与本项目使用的课程计算工具。
+
+\begin{table}[htbp]
+  \centering
+  \caption{四类数值求解方法的核心机制、渐近复杂度与课程工具栈}
+  \label{tab:tech_stack}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    方法类别 & 离散/逼近机制与边界处理 & 单次求解主要时间与存储开销 & 实现技术与并行后端 \\
+    \midrule
+    经典有限差分 & 中心空间差分 + $\theta$ 时间推进（零边界消元） & 一维时间 $O(nN)$；全网格存储 $O((N+1)^d)$ & R + \texttt{Rcpp}（三对角 LU 复用）；高维 \texttt{PyTorch} \\
+    反向随机游走 & 显式三点概率回溯 + 首次触边吸收置零 & 单点时间 $O(Mn)$；每条路径额外状态 $O(1)$，另存 $N+1$ 个初值 & R + \texttt{RcppArmadillo} + \texttt{OpenMP}（独立 CMRG 流） \\
+    高斯宽核卷积 & 指数消漂移 + 周期奇延拓截断内积 & 单点时间 $O(W)$，整曲线 $O(NW)$；延拓缓存 $O(N+K)$ & R + \texttt{RcppArmadillo} + \texttt{OpenMP}（静态节点划分） \\
+    PINN 神经网络 & 配点自动微分残差 + 硬约束/保非负输出 & 训练主导开销，推理按查询坐标直接求值 & \texttt{NumPy} + \texttt{PyTorch}（Adam + L-BFGS，CPU/CUDA） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==================== Section 2 ====================
+\section{经典有限差分与反向随机游走}
+
+\subsection{中心空间离散、\texorpdfstring{$\theta$}{theta}-差分格式与时空误差抵消}
+将区间 $[0,1]$ 均分为 $N$ 段（步长 $h=1/N$，节点 $x_i=ih$，$i=0,\dots,N$），时间 $[0,T]$ 均分为 $n$ 步（步长 $\tau=T/n$，$t_k=k\tau$），记网格近似为 $U_i^k \approx u(x_i,t_k)$。在内部节点 $1\le i\le N-1$ 处对空间一、二阶导数取中心差商，定义离散空间算子 $(L_h U)_i = a(U_{i+1}-U_{i-1})/(2h) + D(U_{i+1}-2U_i+U_{i-1})/h^2$，统一写出单参数 $\theta$-推进格式~\cite{leveque2007}：
+\begin{equation}
+  \frac{U^{k+1}-U^k}{\tau} = (1-\theta)L_h U^k + \theta L_h U^{k+1}, \qquad U_0^k = U_N^k = 0.
+  \label{eq:theta_scheme}
+\end{equation}
+取 $\theta=0,1,1/2$ 分别对应显式 Euler、隐式 Euler 与 Crank--Nicolson（CN）格式；光滑解下前两者截断误差为 $O(h^2+\tau)$，CN 为 $O(h^2+\tau^2)$。我们的一维 \texttt{Rcpp} 求解器对显式格式交替读写双缓冲数组，对隐式 Euler 与 CN 仅在首步对常系数三对角矩阵做一次追赶法（Thomas）LU 分解并在后续时间步复用，使三种格式单步复杂度均为 $O(N)$。实现已通过单步手算及小网格稠密矩阵推进逐项核验。
+
+表~\ref{tab:fd_grid} 给出固定网格比 $\lambda = D\tau/h^2 = 0.4$ 联合加密时的终态内部节点 RMSE 与单次耗时。当 $h$ 减半、$\tau$ 减至四分之一时，三种格式误差均严格展现二阶收敛（每次约降至 $1/4$）。值得注意的是，表~\ref{tab:fd_grid} 中一阶时间的显式 Euler 终态误差反而低于二阶时间的 CN，这源于空间与时间离散误差的符号抵消：固定 $N=64$，以半离散矩阵指数 $\exp(T L_h)U^0$ 作为时间精确参照（纯空间 RMSE 恒为 $4.16\times10^{-5}$），将显式步数从 $n=256$ 加密至 $512$ 和 $1024$，纯时间 RMSE 由 $4.94\times10^{-5}$ 依次减半至 $2.47\times10^{-5}$、$1.24\times10^{-5}$，但总 RMSE 却由 $1.58\times10^{-5}$ 反升至 $1.95\times10^{-5}$、$3.01\times10^{-5}$（$63$ 个内点中有 $56$ 个空间与时间误差异号）。相反，在大时间步长下二阶无条件稳定的优势即刻显现：固定 $N=64$ 仅走 $n=4$ 步（$\tau=0.125$）时，CN 仍达 $1.39\times10^{-5}$，而隐式 Euler 退化至 $3.05\times10^{-3}$。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一维基准问题在固定 $D\tau/h^2=0.4$ 联合加密下三种差分格式的终态精度与耗时（Apple M3 单线程 Rcpp）}
+  \label{tab:fd_grid}
+  \footnotesize
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \multirow{2}{*}{网格规模 $(N, n)$} & \multicolumn{2}{c}{显式 Euler ($\theta=0$)} & \multicolumn{2}{c}{隐式 Euler ($\theta=1$)} & \multicolumn{2}{c}{Crank--Nicolson ($\theta=1/2$)} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+     & 终态 RMSE ($10^{-5}$) & 单次耗时 ($\mu$s) & 终态 RMSE ($10^{-5}$) & 单次耗时 ($\mu$s) & 终态 RMSE ($10^{-5}$) & 单次耗时 ($\mu$s) \\
+    \midrule
+    $(16,\; 16)$    & $26.17$ & $0.202$ & $145.27$ & $0.963$ & $67.95$ & $1.11$ \\
+    $(32,\; 64)$    & $6.40$  & $0.616$ & $36.16$  & $6.91$  & $16.77$ & $7.36$ \\
+    $(64,\; 256)$   & $1.58$  & $2.63$  & $8.99$   & $53.6$  & $4.16$  & $55.1$ \\
+    $(128,\; 1024)$ & $0.395$ & $19.2$  & $2.24$   & $426$   & $1.04$  & $441$  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{三点格式的反向随机游走解释与误差分解}
+令 $\lambda=D\tau/h^2$、$b=a\tau/(2h)$，将显式 Euler（$\theta=0$）按上一层的三个邻点整理为三点更新式：
+\begin{equation}
+  U_i^{k+1} = p_- U_{i-1}^k + p_0 U_i^k + p_+ U_{i+1}^k, \qquad
+  p_- = \lambda - b,\quad p_0 = 1 - 2\lambda,\quad p_+ = \lambda + b.
+  \label{eq:three_point}
+\end{equation}
+三项系数之和恒为 $1$。当满足稳定性与非负条件 $D\tau/h^2 \le 1/2$ 且 $|a|h \le 2D$ 时，$\{p_-,p_0,p_+\}$ 构成离散随机变量 $\xi\in\{-1,0,+1\}$ 的概率分布列（图~\ref{fig:walk_stencil}）。沿时间轴从查询点 $(x_i, t_n)$ 逐步倒推并计入零边界首次触边吸收，离散解可严格表为无网格存储的期望形式，并用 $M$ 条独立蒙特卡洛路径均值 $\widehat u$ 估计：
+\begin{equation}
+  U_i^n = \mathbb E\!\left[f_0\!\left(x_i + h\sum_{k=1}^n \xi_k\right)\mathbf{1}_{\{\text{全程未触边}\}}\right], \qquad
+  \widehat u = \frac{1}{M}\sum_{m=1}^M Y_m, \quad
+  \mathbb E\big[(\widehat u - u_\star)^2\big] = \underbrace{(u_{\mathrm{disc}} - u_\star)^2}_{\text{网格离散偏差平方}} + \underbrace{\frac{\operatorname{Var}(Y)}{M}}_{\text{MC 抽样方差}}.
+  \label{eq:walk_mse}
+\end{equation}
+其中路径中途触及 $j\in\{0,N\}$ 即停止并记样本值 $Y_m=0$（仍计入分母 $M$），走满 $n$ 步未触边则记终点初值 $f_0(jh)$。式~\eqref{eq:walk_mse} 利用无偏性 $\mathbb E[\widehat u]=u_{\mathrm{disc}}:=U_i^n$ 将均方误差正交分解为网格偏差与抽样方差之和。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\linewidth]{figures/stencil-and-backward-walk.png}
+  \caption{三点差分推进与一步反向随机游走的对应关系。左图汇总三个前驱节点作确定性加权，右图按同一组概率 $(p_-,p_0,p_+)$ 抽取单条回溯转移步。}
+  \label{fig:walk_stencil}
+\end{figure}
+
+为隔离两类误差，我们首先在 $N=n=8$ 的小网格上以精确转移矩阵算出离散真值 $u_{\mathrm{disc}}$：同一随机状态下 R 参考实现与串行 C++ 内核生成 $256$ 条路径的一、二阶样本矩、存活数及总步数最大差低于 $10^{-12}$；$10$ 批 $M=4096$ 抽样均值相对 $u_{\mathrm{disc}}$ 的标准化偏差仅为 $z=0.0503 < 4$。随后在 $(8,8)$ 与 $(16,32)$ 两档网格上各扫描 $M\in\{256,1024,4096,16384\}$ 并独立重复 $30$ 批（图~\ref{fig:walk_rmse}）：相对离散解的 RMSE 严格按 $M^{-1/2}$ 衰减；但在粗网格 $(8,8)$ 上取 $M=16384$ 时，相对离散解 RMSE 已降至 $1.20\times10^{-3}$，相对连续解析解 RMSE 仍停留在 $2.67\times10^{-3}$，受制于该网格固有偏差 $2.39\times10^{-3}$。反之，固定 $M=4096$ 并保持 $D\tau/h^2=0.2$ 将网格从 $(8,8)$ 加密至 $(16,32)$ 与 $(32,128)$，离散偏差虽按 $O(h^2)$ 依次降至 $5.75\times10^{-4}$ 和 $1.42\times10^{-4}$，但相对连续解的总 RMSE 分别为 $3.77\times10^{-3}$、$2.71\times10^{-3}$、$3.22\times10^{-3}$，被约 $3\times10^{-3}$ 的抽样噪声掩盖。因此，降低总误差必须协同匹配网格细度与路径数预算。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\linewidth]{figures/walk-samples-rmse.png}
+  \caption{固定粗细两档网格时单点查询的 $30$ 批实测 RMSE。相对离散解误差随 $M^{-1/2}$ 下降，相对连续解误差渐近收敛至网格离散偏差水平线。}
+  \label{fig:walk_rmse}
+\end{figure}
+
+\subsection{单点计算复杂度与 OpenMP 路径块并行加速}
+单点回溯每条路径至多执行 $n$ 步，理论时间开销为 $O(Mn)$，对空间分段数 $N$ 的单步操作为 $O(1)$。在 $x=1/2$、$M=16384$（2 线程）实测中，固定 $N=64$ 将 $n$ 从 $256$ 增至 $2048$，完整调用耗时由 $24.33\text{ ms}$ 线性增至 $109.13\text{ ms}$；固定 $n=1024$ 将 $N$ 从 $8$ 增至 $128$，每条路径平均实际步数仅由 $998$ 微增至 $1007$（耗时变化主要来自初值数组校验与转移概率变化引起的触边率差异）。由于不同路径彼此独立，我们将单点全部路径划分为 $16$ 个逻辑块，每块绑定一条独立的 L'Ecuyer-CMRG 随机流，由 \texttt{OpenMP} 在线程间调度并按固定块序确定性归约，保证不同线程数下随机数与输出统计量位级一致。表~\ref{tab:walk_openmp} 显示，在 $(N,n,M)=(64,512,65536)$ 下，$8$ 线程取得 $6.18$ 倍加速（并行效率约 $77\%$，轻微负载不均来自各块首次触边提前终止步数的自然波动）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{反向随机游走单点求解的串并行耗时与加速比（$N=64, n=512, M=65536$，Intel i7-11800H，9 轮中位数）}
+  \label{tab:walk_openmp}
+  \footnotesize
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    指标 & 独立编译串行 C++ & OpenMP 1 线程 & OpenMP 2 线程 & OpenMP 4 线程 & OpenMP 8 线程 \\
+    \midrule
+    完整求解耗时（ms） & $311.58$ & $305.69$ & $154.12$ & $80.94$ & $50.42$ \\
+    相对串行加速比     & $1.00\times$ & $1.02\times$ & $2.02\times$ & $3.85\times$ & $6.18\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== Section 3 ====================
+\section{零边界高斯核直接卷积与并行加速}
+
+\subsection{连续极限、消漂移指数变换与周期奇延拓}
+考察无边界全空间 $\mathbb R$ 上式~\eqref{eq:three_point} 的连续极限：单步空间位移 $h\xi\in\{-h,0,h\}$ 的均值为 $a\tau$、方差为 $2D\tau-a^2\tau^2$。固定 $t=n\tau$ 并沿满足概率非负条件的网格令 $h,\tau\to 0$，单步有界中心化位移相对总标准差趋于零，满足独立三角阵列 Lindeberg 条件~\cite{cmu36752}，故回溯终点依分布收敛于 $\mathcal N(x+at, 2Dt)$，全空间解即为高斯核卷积 $u(x,t)=(G_t * f_0)(x+at)$，其中 $G_t(z)=(4\pi Dt)^{-1/2}\exp[-z^2/(4Dt)]$，特征标准差 $s_t=\sqrt{2Dt}$。
+
+在有界零边界区间 $[0,1]$ 上，直接把积分限截断在 $[0,1]$ 只能筛选终点在区间内的自由路径，无法排除中途越界又折返的路径；带漂移项亦破坏了核关于端点的对称性。为此先引入指数规范变换 $u(x,t)=e^{-\beta x-\gamma t}v(x,t)$，取 $\beta=a/(2D)$、$\gamma=a^2/(4D)$ 消去一阶与零阶项，将原问题化为标准热方程 $v_t = D v_{xx}$，变换后初值 $g(x)=e^{\beta x}f_0(x)$ 仍满足两端零边界。随后对 $g$ 关于 $x=0$ 和 $x=1$ 作周期为 $2$ 的奇延拓 $\widetilde g$（图~\ref{fig:odd_ext}）：满足 $\widetilde g(-x)=-g(x)$（$0\le x\le 1$）且 $\widetilde g(x+2)=\widetilde g(x)$~\cite{cuhk5030}。在任一端点 $b\in\{0,1\}$ 两侧等距处，$\widetilde g(b-z)+\widetilde g(b+z)=0$，与偶对称热核 $G_t(z)$ 卷积后边界恒为零，从而给出区间内精确积分表示：
+\begin{equation}
+  u(x,t) = e^{-\beta x-\gamma t}\int_{\mathbb R} G_t(z)\widetilde g(x-z)\,dz, \qquad 0\le x\le 1.
+  \label{eq:odd_conv}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\linewidth]{figures/odd-extension-boundary.png}
+  \caption{消漂移初值 $g(x)$ 的周期奇延拓机制。端点 $0$ 与 $1$ 两侧镜像点到端点距离相等、函数值符号相反，偶对称高斯核赋予相同权重使边界卷积贡献精确抵消。}
+  \label{fig:odd_ext}
+\end{figure}
+
+\subsection{基于标准差的核宽截断与整曲线 OpenMP 加速}
+数值实现需将无穷积分截断为有限离散窗口。以物理标准差 $s_T=\sqrt{2DT}$ 为标尺取截断半径 $R=c s_T$，对应离散半宽 $K=\lceil c s_T/h\rceil$、窗口总长 $W=2K+1$。删去 $|z|>c s_T$ 尾部引入的连续截断绝对误差上界为 $2 C_{\max}[1-\Phi(c)]$，其中 $C_{\max}=\max_{0\le x\le 1} e^{-\beta x-\gamma T}\|g\|_\infty$，$\Phi$ 为标准正态分布函数（如 $c=3,4,6$ 对应双尾质量损失 $2.70\times10^{-3}$、$6.33\times10^{-5}$、$1.97\times10^{-9}$）。对任意整数下标 $m$，利用一次模 $2N$ 映射 $r = m \bmod (2N) \in \{0,\dots,2N-1\}$ 与反射规则（$r\le N$ 取 $g_r$，否则取 $-g_{2N-r}$）预先构造只读延拓数组（覆盖 $K>N$ 多次跨界情形），在节点 $x_j$ 处直接通过 \texttt{RcppArmadillo} 内积计算：
+\begin{equation}
+  \widehat u(x_j,T) = e^{-\beta x_j-\gamma T}\sum_{\ell=-K}^{K} w_\ell\,\widetilde g(x_j-\ell h), \qquad w_\ell = h G_T(\ell h).
+  \label{eq:disc_conv}
+\end{equation}
+实现保留原始求积权重 $hG_T(\ell h)$ 而不做二次归一化（避免人为放大窗口内权重），并在端点置零前记录残差以核验奇延拓（实测最大残差 $2.50\times10^{-17}$）。单点计算量为 $O(W)$，整条曲线 $N+1$ 个节点为 $O(NW)\sim O(c\sqrt{DT}N^2)$，彻底省去了时间推进步。
+
+表~\ref{tab:conv_kernel} 展示了 $N=512$ 下覆盖倍数 $c$ 对内部节点精度与耗时的影响。以 $10^{-4}$ 误差目标为例，本题 $C_{\max}=e^{-0.1}$，取 $c=4$ 时理论截断上界为 $5.73\times10^{-5}$，实测含求积误差的 RMSE 为 $1.62\times10^{-5}$，纯求解仅需 $0.311\text{ ms}$。在 $c=8$ 时误差直达双精度舍入水平（$5.40\times10^{-16}$），原因是本算例消漂移后恰好为单一正弦模态 $g(x)=\sin(\pi x)$，对称权重使奇函数项 $\sin(\pi\ell h)$ 逐项抵消，误差仅取决于余弦振幅和与 $e^{-D\pi^2 T}$ 的逼近度；若换为含高频分量的初值，仍需加密空间网格以压低梯形求积误差。
+
+\begin{table}[htbp]
+  \centering
+  \caption{固定 $N=512$（2 线程）时高斯核覆盖倍数 $c$ 对整曲线内部节点精度与耗时的影响（9 轮中位数）}
+  \label{tab:conv_kernel}
+  \footnotesize
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    核覆盖倍数 $c$ & $1$ & $2$ & $3$ & $4$ & $6$ & $8$ \\
+    \midrule
+    离散窗口宽度 $W = 2K+1$ & $231$ & $459$ & $689$ & $917$ & $1375$ & $1833$ \\
+    内部节点终态 RMSE & $3.84\times10^{-2}$ & $1.12\times10^{-3}$ & $4.65\times10^{-4}$ & $1.62\times10^{-5}$ & $1.90\times10^{-10}$ & $5.40\times10^{-16}$ \\
+    已准备输入，纯求解（ms） & $0.119$ & $0.181$ & $0.255$ & $0.311$ & $0.439$ & $0.567$ \\
+    新输入，准备 + 求解（ms） & $0.271$ & $0.357$ & $0.433$ & $0.509$ & $0.660$ & $0.807$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+整条曲线求值时各输出节点内积完全独立。在关闭 Armadillo 内部隐式并行与多线程 BLAS 后，使用 \texttt{OpenMP} 将输出节点静态均分至各线程共享只读延拓数组（表~\ref{tab:conv_openmp}）。在 $N=8192$（每点内积长度 $W=21983$）的大规模任务上，$8$ 线程纯求解由 $173.95\text{ ms}$ 降至 $24.82\text{ ms}$，取得 $7.01$ 倍加速（计入输入准备为 $6.35$ 倍）；而在 $N=512$ 小规模任务上单次耗时已不足 $1\text{ ms}$，受线程调度固定开销限制，$8$ 线程加速比为 $2.95$ 倍。
+
+\begin{table}[htbp]
+  \centering
+  \caption{高斯宽核卷积整曲线求解的 OpenMP 多线程加速比（固定 $c=6$，Intel i7-11800H，单线程为基线）}
+  \label{tab:conv_openmp}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    问题规模（已准备输入） & 1 线程 & 2 线程 & 4 线程 & 8 线程 \\
+    \midrule
+    $N=512$（513 点）耗时（ms） / 加速比   & $0.704$ / $1.00\times$ & $0.444$ / $1.58\times$ & $0.287$ / $2.45\times$ & $0.239$ / $2.95\times$ \\
+    $N=8192$（8193 点）耗时（ms） / 加速比 & $173.95$ / $1.00\times$ & $91.42$ / $1.90\times$ & $46.46$ / $3.74\times$ & $24.82$ / $7.01\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== Section 4 ====================
+\section{物理信息神经网络（PINN）的约束、优化与初值敏感性}
+
+\subsection{硬约束输出构造与有限内存拟牛顿法精修}
+针对一维基准问题~\eqref{eq:1d_benchmark}，我们采用包含 $2$ 个宽度为 $32$ 的 $\tanh$ 隐藏层前馈网络逼近时空解 $U_\theta(x,t)$，通过 \texttt{PyTorch} 自动微分精确计算 PDE 残差 $R_\theta = \partial_t U_\theta - a\partial_x U_\theta - D\partial_{xx} U_\theta$~\cite{raissi2019}。软约束方案将内部配点（$1024$ 点）、初值点（$128$ 点）和左右边界点（各 $64$ 点）均方误差等权相加；经 $2000$ 步 Adam（学习率 $10^{-3}$）训练后，$3$ 个随机种子（7、17、27）的边界最大绝对误差中位数仍达 $2.28\times10^{-2}$。鉴于 $f_0(0)=f_0(1)=0$ 已知，我们改用硬约束输出构造：
+\begin{equation}
+  U_\theta(x,t) = f_0(x) + \frac{t}{T}\,4x(1-x)F_\theta(x,t/T).
+  \label{eq:hard_pinn}
+\end{equation}
+当 $t=0$ 或 $x\in\{0,1\}$ 时第二项恒为零，任何参数 $\theta$ 均精确满足初边值，损失函数简化为内部配点上 $R_\theta^2$ 的均值。为严格检验有限内存拟牛顿法（L-BFGS）相对于额外迭代步数的净收益，将每个种子在第 $2000$ 步的硬约束检查点复制为两支：一支改用 L-BFGS 精修（上限 $400$ 步），另一支按线搜索实际消耗的全批量梯度计算次数（三个种子分别为 $432, 509, 533$ 次）配平预算继续运行 Adam。表~\ref{tab:pinn_train} 表明，硬约束使误差较软约束下降一个数量级，而同梯度预算下 L-BFGS 精修将终态 RMSE 进一步压低至继续 Adam 的约 $1/25$（$1.58\times10^{-5}$），累计耗时仅 $6.29\text{ s}$。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一维基准初值下约束方式与优化策略对 PINN 精度与训练耗时的影响（Apple M3 单线程双精度，3 种子中位数）}
+  \label{tab:pinn_train}
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    训练方案（1024 内部配点，终态 63 等距内点独立评分） & 终态绝对 RMSE & 累计训练耗时（s） \\
+    \midrule
+    软约束（残差 + 初边值等权损失），Adam 2000 步               & $5.96\times10^{-3}$ & $3.95$ \\
+    硬约束式~\eqref{eq:hard_pinn}，Adam 2000 步                 & $5.51\times10^{-4}$ & $4.87$ \\
+    硬约束式~\eqref{eq:hard_pinn}，Adam 2000 步 + 配平梯度继续 Adam & $3.93\times10^{-4}$ & $6.10$ \\
+    硬约束式~\eqref{eq:hard_pinn}，Adam 2000 步 + L-BFGS 精修      & $1.58\times10^{-5}$ & $6.29$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{局部峰初值敏感性与保非负输出结构}
+光滑基准初值仅含单一空间频率。为检验方法对局部大梯度与低光滑度初值的鲁棒性，增设三个与基准等峰高（$A\approx 0.4452$）的非负初值（图~\ref{fig:pinn_neg} 左）：中央窄峰与近左边界窄峰 $f_c(x)=C_c[x(1-x)]^3\exp[-((x-c)/0.08)^2]$（$c=0.5, 0.2$），以及三阶导数在支撑边缘跳变的中央紧支撑峰 $A[\max(1-((x-0.5)/w)^2,0)]^3$（$w\approx 0.1413$）。由抛物方程极值原理（及第 2.2 节非负吸收路径求期望的直观解释），非负初值的真解在全域恒非负。然而式~\eqref{eq:hard_pinn} 仅固定了边界与初值，对三个峰形分别用 3 个种子重训后，在早期 $t=1/32$ 检查内点时，$9/9$ 次运行均出现低于 $-10^{-8}$ 的非物理负值下冲（图~\ref{fig:pinn_neg} 右，最低达 $-7.16\times10^{-3}$）。若仅在预测后截零，中央窄峰早期 RMSE 从 $3.83\times10^{-3}$ 降至 $2.63\times10^{-3}$，但终态无改善。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\linewidth]{figures/pinn-profiles-negativity.png}
+  \caption{左：四种等峰高非负初始函数；右：中央窄峰在 $t=1/32$ 左侧尾部放大，原硬约束 PINN 越过零线产生非物理负值。}
+  \label{fig:pinn_neg}
+\end{figure}
+
+为此我们将物理非负性直接嵌入网络输出的代数结构。记 $v$ 为以 $f_0$ 为权重的位置方差，取经验衰减率 $k=\max(2, 1.5D/v)$，构造
+\begin{equation}
+  U_\theta(x,t) = e^{-kt}f_0(x) + (1-e^{-kt})\,4x(1-x)A\,\operatorname{softplus}\!\big(F_\theta(x,t/T)\big),
+  \label{eq:pos_pinn}
+\end{equation}
+其中 $\operatorname{softplus}(z)=\ln(1+e^z)>0$。式~\eqref{eq:pos_pinn} 在 $[0,1]\times[0,T]$ 上恒非负且严格满足初边值。相同训练预算下，三个峰早期出现负值的运行由 $9/9$ 降至 $0/9$（加密至 $255$ 内点 $\times 40$ 时刻复核亦无负值），终态 RMSE 中位数依次大幅下降 $74\%$、$29\%$、$75\%$（表~\ref{tab:profile_comp}）。但需注意式~\eqref{eq:pos_pinn} 隐含下界约束 $U_\theta \ge e^{-kt}f_0$，限制了原峰位置处的最大衰减速率，使光滑基准误差由 $1.58\times10^{-5}$ 微升至 $1.86\times10^{-5}$；且对比表~\ref{tab:profile_comp} 前两列可知，在一维规则区间单次求解局部峰时，$N=64$ 的经典差分在微秒级即保持 $\sim 5\times10^{-5}$ 精度，显著优于秒级训练的固定配点 PINN。
+
+\begin{table}[htbp]
+  \centering
+  \caption{四种非负初值下经典有限差分（$N=64, n=256$）与两种硬约束 PINN（3 种子中位数）在 63 个公共内点的终态 RMSE}
+  \label{tab:profile_comp}
+  \footnotesize
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    初始函数类型 & 显式 Euler & Crank--Nicolson & 原硬约束 PINN & 保非负结构 PINN & 非负改造早期负值运行数 \\
+    \midrule
+    光滑正弦基准     & $1.58\times10^{-5}$ & $4.16\times10^{-5}$ & $1.58\times10^{-5}$ & $1.86\times10^{-5}$ & $0/3 \to 0/3$ \\
+    中央高斯窄峰     & $5.53\times10^{-5}$ & $4.42\times10^{-5}$ & $2.69\times10^{-3}$ & $6.97\times10^{-4}$ & $3/3 \to 0/3$ \\
+    近左边界窄峰     & $4.08\times10^{-5}$ & $4.61\times10^{-5}$ & $2.03\times10^{-3}$ & $1.45\times10^{-3}$ & $3/3 \to 0/3$ \\
+    中央紧支撑光滑峰 & $5.40\times10^{-5}$ & $4.34\times10^{-5}$ & $5.20\times10^{-3}$ & $1.30\times10^{-3}$ & $3/3 \to 0/3$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{未见峰位置的泛化检验。} 表~\ref{tab:profile_comp} 对每个初值重新训练网络；为检验训练一次后能否预测新位置，我们将峰中心 $c$ 作为第三个输入，固定峰宽，在五个峰位置（$0.20, 0.35, 0.50, 0.65, 0.80$）上共同训练后冻结权重。引入随时间漂移和展宽的非负峰形并学习正乘法修正后，四个训练范围内未见位置的终态相对 RMSE 中位数由 $16.07\%$ 降至 $1.07\%$，两个范围外位置（$0.10, 0.90$）由 $81.24\%$ 降至 $9.66\%$，说明对这一单峰族的外推仍比内插困难（\href{https://github.com/LarisDye/Numeric-Methods-for-Drift-Diffusion-Equation/blob/3f701218e1c28bfa0ef980d82a11bbb29d8be2f1/zhengxuan_gu/pinn_feasibility/conditional/results/heldout_summary.csv}{逐位置实验记录}）。
+
+% ==================== Section 5 ====================
+\section{统一误差门槛下的跨方法与高维成本对比}
+
+为回答“给定查询任务与目标精度应如何选择求解器”，本节固定测试位置与误差上限，允许各方法自由选择网格、路径数、核宽或训练阶段；随机游走与 PINN 要求 3 个独立种子全部达标方可入选，报告已测达标配置中\textbf{首批查询总耗时}最短的一档及其峰值内存（正式求解仅用方程与初边值，解析解仅用于事后核分）。
+
+\subsection{一维光滑基准：七节点终态查询（CPU 单线程）}
+在一维基准~\eqref{eq:1d_benchmark} 上查询 $T=0.5$ 时 $x_j=j/8$（$j=1,\dots,7$，均落在各档网格节点上，无插值误差）的函数值，以七点绝对均方根误差 $E_{\mathrm{abs}}\le 10^{-2}$ 与 $E_{\mathrm{abs}}\le 10^{-4}$ 为两档门槛，在同一台 Apple M5 计算机上单线程运行全部六种方法（表~\ref{tab:1d_bench}）。前五种方法进程峰值驻留内存（RSS）约 $83$--$84\text{ MiB}$，反映 R/C++ 基础运行时体积。结果显示：高斯卷积取 $(N,c)=(8,3)$ 一次内积即得 $6.19\times10^{-5}$ 误差，两档门槛均仅需 $6.44\,\mu\text{s}$；显式 Euler 在 $(32,64)$ 下以 $6.46\,\mu\text{s}$ 达 $10^{-4}$ 门槛，与卷积并列最快；更细的 $N=64$ 网格上二阶 CN 仅需 $32$ 步（$11.1\,\mu\text{s}$）即达严格门槛，而一阶隐式 Euler 需 $256$ 步（$42.5\,\mu\text{s}$）。随机游走在宽松门槛下 $0.351\text{ ms}$ 可用，但预算上限 $M=16384$ 时 3 种子最大误差仍为 $1.59\times10^{-3}$，受 $O(M^{-1/2})$ 收敛率限制未达 $10^{-4}$。PINN 两档均达标，但单次七点查询中首次训练占去了 $0.65\text{ s}$ 与 $4.36\text{ s}$ 的绝大部分开销。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一维七点终态查询在两档绝对 RMSE 门槛下各方法最快达标配置的首批耗时与进程峰值 RSS（Apple M5 单线程）}
+  \label{tab:1d_bench}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \multirow{2}{*}{求解方法} & \multicolumn{2}{c}{宽松门槛 $E_{\mathrm{abs}} \le 10^{-2}$} & \multicolumn{2}{c}{严格门槛 $E_{\mathrm{abs}} \le 10^{-4}$} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+     & 首批耗时（ms） & 峰值 RSS（MiB） & 首批耗时（ms） & 峰值 RSS（MiB） \\
+    \midrule
+    反向随机游走     & $0.351$   & $83.6$ & 预算内未达标 & --- \\
+    高斯宽核卷积     & $0.00644$ & $83.8$ & $0.00644$ & $83.8$ \\
+    显式 Euler 差分  & $0.00578$ & $83.5$ & $0.00646$ & $83.3$ \\
+    隐式 Euler 差分  & $0.00595$ & $83.4$ & $0.0425$  & $83.6$ \\
+    Crank--Nicolson  & $0.00591$ & $83.5$ & $0.0111$  & $83.4$ \\
+    硬约束 PINN      & $646$     & $263$  & $4360$    & $267$  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{一维至六维：网格间散点查询与维度灾难（GPU 双精度）}
+回到多资产背景，在 $[0,1]^d$（$d=1,2,4,6$，各面取零）上考察任意散点查询。显式 Euler 交替保存两层双精度网格至少需 $16(N+1)^d$ 字节：每轴 $N=64$ 时四维约 $0.266\text{ GiB}$，六维飙升至 $1.10\text{ TiB}$（$N=128$ 达 $67\text{ TiB}$）；六维 $N=32$ 仅双层数组即占 $19.24\text{ GiB}$ 且走完 $64$ 步需约 $568$ 亿次节点更新（多维逐轴高斯卷积虽将每点加权项数从 $W^d$ 降至 $dW$，全网格初值下仍需读写 $(N+1)^d$ 数组）。相比之下，双隐藏层（宽 $32$）PINN 每增加一维仅在首层增加 $32$ 个权重，训练与查询均可按坐标直接求值。为控制各维总漂移扩散强度与峰高一致，记 $g(s)=e^{-2s}\sin(\pi s)$、$A=\max_{[0,1]} g$，取平均算子与乘积初值：
+\begin{equation}
+  u_t = \frac{1}{d}\sum_{r=1}^d \big(0.2\,u_{x_r} + 0.05\,u_{x_r x_r}\big), \qquad
+  u(\boldsymbol x,0) = A\prod_{r=1}^d \frac{g(x_r)}{A}.
+  \label{eq:hd_pde}
+\end{equation}
+各维独立均匀抽取 $Q=4096$ 个网格间测试散点，采用能量归一化的相对误差 $E_{\mathrm{rel}} = \|\widehat{\boldsymbol u}-\boldsymbol u_\star\|_2 / \|\boldsymbol u_\star\|_2$ 评分（全零预测对应 $100\%$）。在同一张 NVIDIA A100 40 GB 显卡上均以 \texttt{PyTorch} 双精度张量运行显式 Euler（含多线性插值，六维受显存与步数预算限制测至 $N=16$）与硬约束 PINN（$1024$ 配点，2000 步 Adam + 400 步 L-BFGS），结果列于表~\ref{tab:hd_gpu}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一至六维 4096 个随机散点查询在 NVIDIA A100（双精度）上的最快达标配置对比（显存为 PyTorch 张量分配峰值）}
+  \label{tab:hd_gpu}
+  \footnotesize
+  \begin{tabular}{@{}cc ll@{}}
+    \toprule
+    空间维数 $d$ & 相对 RMSE 上限 & 显式 Euler + 多线性插值（首批耗时，峰值显存） & 硬约束 PINN（首批耗时，峰值显存） \\
+    \midrule
+    $1$ & $1\%$ & $N=16$（$1.29\text{ ms}$，$0.28\text{ MiB}$）   & Adam 阶段（$22.57\text{ s}$，$22.31\text{ MiB}$） \\
+    $2$ & $1\%$ & $N=32$（$5.82\text{ ms}$，$0.54\text{ MiB}$）   & Adam + L-BFGS（$48.86\text{ s}$，$27.25\text{ MiB}$） \\
+    $4$ & $1\%$ & $N=32$（$12.37\text{ ms}$，$18.22\text{ MiB}$） & Adam + L-BFGS（$74.55\text{ s}$，$36.08\text{ MiB}$） \\
+    $6$ & $1\%$ & 预算内未达标（$N=16$ 实测误差 $2.91\%$）         & 预算内未达标（精修中位数 $1.87\%$） \\
+    $6$ & $2\%$ & 预算内未达标（受粗网格插值误差限制）             & Adam + L-BFGS（$103.04\text{ s}$，$46.50\text{ MiB}$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+实验揭示了两个关键现象：（1）在 $d\le 4$ 时，整张 $N=32$ 网格可轻松放入显存，显式差分在 $12.4\text{ ms}$ 内即达 $1\%$ 精度，远快于 PINN；（2）升至六维后，$N=16$ 显式差分耗时 $51.9\text{ ms}$、占显存 $368.5\text{ MiB}$，相对误差为 $2.91\%$。\textbf{插值诊断}：将 $N=16$ 网格所有节点直接替换为精确终态解析值再做同样的六维多线性插值，测得相对误差为 $2.89\%$。由于数值推进误差与插值误差在局部可能异号抵消，$2.89\%$ 不能称为严格下界，但表明在每轴 $16$ 段的配置下，仅插值产生的误差已接近总误差，继续缩小时间步预计收益有限。此时精修 PINN（3 种子误差 $1.73\%$--$1.95\%$，中位数 $1.87\%$）仅用 $46.50\text{ MiB}$ 显存（约为 $N=16$ 网格法的 $1/8$）即突破 $2\%$ 门槛，代价是约 $103\text{ s}$ 的训练耗时（训练完成后单批查询仅需亚毫秒级，多次复用可摊薄首次成本）。此外，固定 $1024$ 配点下 PINN 相对于 $N=16$ 网格的精度优势随维数升高而收窄（$d=1$ 时误差比为 $0.016$，$d=6$ 时升至 $0.642$），体现了高维空间配点稀疏化的制约。
+
+\subsection{初值与算子可按坐标分解时的六维降维卷积}
+进一步审视式~\eqref{eq:hd_pde}，其算子各方向独立且初值为一维函数乘积，故六维精确解具有分离乘积形式 $u(\boldsymbol x,t)=A\prod_{r=1}^6 [v(x_r,t)/A]$，其中 $v(s,t)$ 为系数取 $0.2/6$ 与 $0.05/6$、初值为 $g$ 的一维零边界解。利用第 3 节奇延拓高斯卷积（$c=6$）仅需计算并存储长度为 $N+1$ 的一维终态表，对每个六维查询点查表作 $6$ 次一维线性插值并相乘即可。表~\ref{tab:sep_conv} 显示，在单线程 Apple M5 CPU 上，$N=32$ 建表加回答全部 $4096$ 个六维点总共仅需 $0.265\text{ ms}$，相对误差降至 $0.756\%$（突破 $1\%$ 门槛），$N=64$ 更达 $0.185\%$。当然，这种指数级加速严格依赖算子与初值同时可分离；对于一篮子看涨期权 $(\sum_{r=1}^d S_r - K)_+$ 等耦合支付函数，初值无法写成单坐标乘积，仍需回到第 5.2 节的高维求解框架。
+
+\begin{table}[htbp]
+  \centering
+  \caption{利用可分离结构的一维卷积查表法求解六维 4096 个散点的精度与总耗时（Apple M5 单线程 CPU，$c=6$）}
+  \label{tab:sep_conv}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    每轴分段数 $N$（仅存 $N+1$ 个终态值） & $16$ & $24$ & $32$ & $64$ \\
+    \midrule
+    六维 4096 散点相对 RMSE & $2.8870\%$ & $1.3250\%$ & $0.7563\%$ & $0.1850\%$ \\
+    建表 + 首批 4096 点查询总耗时（ms） & $0.267$ & $0.265$ & $0.265$ & $0.269$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== Section 6 ====================
+\section{结论、方法局限与复现资源说明}
+
+\noindent\textbf{算法选择准则。} 综合上述十组实验，求解漂移扩散方程的实用决策顺序应为：（1）优先检查方程、边界与初值是否允许解析核卷积或按坐标分离降维——在一维常系数规则零边界问题或高维可分离问题上，奇延拓宽核卷积无需时间推进即可在亚毫秒级达到极高精度，且整曲线求值天然契合 \texttt{OpenMP} 数据并行；（2）在低至中维（如 $d\le 4$）通用求解且目标网格可放入内存/显存时，经典有限差分（时间步受限时用显式 Euler，大步长高精度下用复用三对角分解的 Crank--Nicolson）兼具微秒至毫秒级速度与对尖锐初值的稳健二阶收敛；（3）当高维全网格超出显存上限、初值又难以分离且只需散点求值时，硬约束加有限内存拟牛顿法（L-BFGS）精修的 PINN 能以极低显存开销绕开网格维度灾难，但需权衡百秒级训练成本与后续重复查询次数；（4）若关注局部单点扩散路径机理或需直接量化抽样置信区间，反向随机游走提供了无需存储时空网格的微观无偏估计。
+
+\noindent\textbf{局限性说明。} 第一，周期奇延拓直接卷积依赖常系数与矩形齐次边界，变系数或复杂几何边界下核函数不再具平移对称性；第二，高维网格法在任意散点处的精度受多线性插值制约，而 CPU 进程峰值 RSS（含解释器环境）与 GPU 张量分配峰值属不同统计口径，不宜跨表直接相减；第三，PINN 对窄峰/低光滑度初值易出现违背极值原理的局部负值与较大残差，保非负输出公式虽消除了负值却引入了经验衰减率下界约束，且固定配点数升维后采样密度急剧稀释，更高精度需结合自适应配点加密或更大网络容量。
+
+\noindent\textbf{硬件环境与完整复现耗时预算。} 本项目全部代码、随机种子、归档数据与一键核验入口均开源于团队 GitHub 仓库（详见根目录 \texttt{README.md}：\url{https://github.com/LarisDye/Numeric-Methods-for-Drift-Diffusion-Equation}）。分项测试平台为：随机游走与卷积 OpenMP 实验采用 8 核 Intel i7-11800H（32 GiB，Windows 11，R 4.6.1，GCC 14.3）；一维差分与 PINN 训练实验采用 Apple M3（16 GB，R 4.4.2，Python 3.12.7，PyTorch 2.10）；一维六方法与可分离六维统一计时采用 Apple M5（24 GB）；高维 GPU 对照采用 NVIDIA A100 40 GB（PyTorch 2.8，CUDA 12.8，双精度同步计时）。从已保存归档重算全部误差与核验表格仅需基础 R 与 Python 环境（耗时 $<1$ 分钟）；在依赖就绪条件下\textbf{从头完整重跑全部数值模拟、训练、计时与绘图的预计总耗时约为 30--45 分钟}（其中随机游走与卷积批次约 $3.1$ 分钟，一维差分、PINN 与跨初值套件约 $6$ 分钟，A100 高维正式批次实测 $13.1$ 分钟）。
+
+% ==================== References ====================
+\begingroup
+\footnotesize
+\renewcommand{\section}[2]{\subsection*{参考文献}}
+\setlength{\itemsep}{1pt}
+\begin{thebibliography}{9}
+\bibitem{black1973}
+F.~Black and M.~Scholes, ``The pricing of options and corporate liabilities,'' \emph{Journal of Political Economy}, vol.~81, no.~3, pp.~637--654, 1973.
+
+\bibitem{leveque2007}
+R.~J.~LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems}. Philadelphia, PA: SIAM, 2007, ch.~9.
+
+\bibitem{cmu36752}
+A.~Rinaldo, ``Lecture 20: Lindeberg-Feller central limit theorem for triangular arrays,'' \emph{36-752 Advanced Probability Lecture Notes}, Carnegie Mellon University, Theorem~20.10, 2018.
+
+\bibitem{cuhk5030}
+Department of Mathematics, The Chinese University of Hong Kong, ``MMAT5030 Lecture 8, \S8.1: Heat equation on a finite interval and odd periodic extension,'' Course Lecture Notes.
+
+\bibitem{raissi2019}
+M.~Raissi, P.~Perdikaris, and G.~E.~Karniadakis, ``Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,'' \emph{Journal of Computational Physics}, vol.~378, pp.~686--707, 2019.
+\end{thebibliography}
+\endgroup
+
+\end{document}

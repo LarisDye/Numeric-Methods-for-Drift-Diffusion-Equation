@@ -1,9 +1,11 @@
 # Local caches and build products, for every contributor directory.
+.DS_Store
 .cache/
 tmp/
 __pycache__/
 *.pyc
 *.o
+*.so
 *.dll
 *.aux
 **/report/*.log
