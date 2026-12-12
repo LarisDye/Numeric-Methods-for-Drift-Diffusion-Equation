@@ -19,6 +19,7 @@ __pycache__/
 *.fdb_latexmk
 *.xdv
 .pytest_cache/
+/final-*.zip
 
 # Presentation build caches and local recovery copies; retain final PDF/PPTX.
 guisheng-dai/presentation/report/.build-*/

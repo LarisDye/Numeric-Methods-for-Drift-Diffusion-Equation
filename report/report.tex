@@ -1,46 +1,101 @@
 % !TeX program = xelatex
-\documentclass[UTF8,fontset=fandol,11pt,a4paper]{ctexart}
-
-\usepackage[a4paper,margin=23mm]{geometry}
+\documentclass[UTF8,fontset=fandol,10pt,a4paper,twocolumn]{ctexart}
+\usepackage[a4paper,left=13mm,right=13mm,top=15.5mm,bottom=14mm,headheight=20pt,headsep=7pt,footskip=18pt]{geometry}
 \usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,caption,float,enumitem}
-\usepackage{xcolor}
+\usepackage{xcolor,fancyhdr,fancyvrb}
+\DefineVerbatimEnvironment{commands}{Verbatim}{fontsize=\footnotesize,
+    formatcom=\color{ink},listparameters={\setlength{\topsep}{3pt}}}
+\definecolor{ink}{HTML}{17374C}
+\definecolor{accent}{HTML}{116762}
+\definecolor{muted}{HTML}{47616D}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=accent,urlcolor=accent,
+  pdftitle={漂移扩散方程的数值求解与计算成本比较},pdfauthor={戴桂升、顾正煊}]{hyperref}
 
-\definecolor{ink}{HTML}{183247}
+% 双栏版心与层次
+\setlength{\columnsep}{6mm}
+\linespread{1}
+\renewcommand{\normalsize}{\fontsize{9.8}{13.1}\selectfont
+  \abovedisplayskip=3pt plus 1pt minus 1pt
+  \belowdisplayskip=3pt plus 1pt minus 1pt
+  \abovedisplayshortskip=1pt plus 1pt
+  \belowdisplayshortskip=2pt plus 1pt}
+\renewcommand{\small}{\fontsize{8.5}{10.6}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8}{10}\selectfont}
 \ctexset{
-  section = {format=\Large\bfseries\color{ink}, number=\arabic{section}},
-  subsection = {format=\large\bfseries, number=\arabic{section}.\arabic{subsection}}
+  section = {format=\raggedright\fontsize{12}{14}\selectfont\bfseries\color{ink},
+    number=\arabic{section},beforeskip=6pt,afterskip=3pt,aftername=\enspace},
+  subsection = {format=\raggedright\fontsize{10}{12}\selectfont\bfseries\color{accent},
+    number=\arabic{section}.\arabic{subsection},beforeskip=5pt,afterskip=2.5pt,aftername=\enspace}
 }
-\setlength{\parindent}{2em}
-\setlength{\parskip}{0.15em}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
-\setlength{\floatsep}{10pt plus 2pt minus 2pt}
-\renewcommand{\arraystretch}{1.15}
-\captionsetup{font=small,labelfont=bf,labelsep=quad}
-\newfloat{algorithm}{tbp}{loa}
+\setlength{\parindent}{18pt}
+\setlength{\parskip}{0pt}
+\setlength{\jot}{1.2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 1pt}
+\setlength{\intextsep}{5pt plus 2pt minus 1pt}
+\setlength{\floatsep}{5pt plus 2pt minus 1pt}
+\setlength{\tabcolsep}{2pt}
+\setlength{\aboverulesep}{1pt}
+\setlength{\belowrulesep}{1pt}
+\setlength{\heavyrulewidth}{.55pt}
+\setlength{\lightrulewidth}{.32pt}
+\renewcommand{\arraystretch}{1.06}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.82}
+\setcounter{totalnumber}{6}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{4}
+\captionsetup{font=footnotesize,labelfont={bf,color=ink},labelsep=quad,skip=2pt}
+\floatstyle{plaintop}
+\newfloat{algorithm}{htbp}{loa}
 \floatname{algorithm}{算法}
-\captionsetup[algorithm]{position=above}
+\floatstyle{plain}
+\captionsetup[algorithm]{position=above,labelfont={bf,color=accent},textfont=bf}
+\setlist[enumerate]{nosep,leftmargin=1.7em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\baseline}{\textsuperscript{*}}
-\newcommand{\baselinenote}{\par\smallskip{\footnotesize \baseline\ 表示作为对照的经典有限差分格式。}\par}
+\newcommand{\baselinenote}{\par{\footnotesize \baseline\ 经典有限差分对照。}\par}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}漂移扩散方程的数值求解与计算成本比较}
+\fancyhead[R]{\footnotesize\color{muted}数据科学中的计算机技能\quad 期末报告\qquad\textbf{\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height\headrulewidth\hfill}}
+\raggedbottom
+\emergencystretch=1.5em
 \newcounter{experiment}
 \newcommand{\experiment}[1]{实验~\ref{exp:#1}}
 \newcommand{\experimentrow}[3]{%
   \refstepcounter{experiment}\label{exp:#1}实验~\theexperiment & #2 & #3\\}
 \graphicspath{{./}{report/}}
 
-\title{\color{ink}\bfseries 漂移扩散方程的数值求解与计算成本比较}
-\author{戴桂升 \qquad 顾正煊}
-\date{《数据科学中的计算机技能》课程期末报告}
-
 \begin{document}
-\maketitle
-
-\begin{abstract}
+\normalsize
+\twocolumn[{
+\centering
+{\fontsize{18}{23}\selectfont\bfseries\color{ink}漂移扩散方程的数值求解与计算成本比较\par}
+\vspace{3pt}
+{\normalsize 戴桂升\qquad 顾正煊\qquad \small\color{muted}《数据科学中的计算机技能》课程期末报告\par}
+\vspace{5pt}
+\hrule height .7pt
+\vspace{4pt}
+\begin{minipage}{.98\textwidth}
+\normalsize\noindent\textbf{\color{accent}摘\quad 要}\quad
 本文研究由独立多资产期权定价引出的常系数漂移扩散方程。
 我们从三点差分格式构造反向随机游走，通过中心极限定理得到全空间的高斯卷积表示，并用指数变换和周期奇延拓构造满足零边界条件的卷积算法。
 为考察多维情形的内存开销，我们进一步使用物理信息神经网络（PINN），并以经典有限差分格式为对照。
 在一维光滑算例中，要求七个查询点的均方根误差不超过 $10^{-6}$ 时，高斯卷积比最快达标的差分格式快约 $8.3$ 倍。在六维算例中，三种方法均达到 $2\%$ 的相对误差要求，PINN 的峰值内存约为两种全网格方法的五分之一，首次求解的主要开销来自训练。
-\end{abstract}
+\end{minipage}\par
+\vspace{5pt}\hrule height .35pt\vspace{5pt}
+}]
+\thispagestyle{empty}
+\begingroup
+\setlength{\parskip}{5pt}
+\abovedisplayskip=10pt
+\belowdisplayskip=10pt
+\abovedisplayshortskip=7pt
+\belowdisplayshortskip=9pt
 
 \section{问题背景}
 \label{sec:background}
@@ -54,21 +109,27 @@
   dX_{i,t}=a_i\,dt+\sigma_i\,dW_{i,t},\qquad
   a_i=r-\sigma_i^2/2.
 \]
-
 记 $f_0(\boldsymbol x)$ 为对数价格坐标下的到期支付函数。用 $t$ 表示到期剩余时间，$\boldsymbol x$ 表示当前对数价格，则未折现的期权价值为
 \[
-  u(\boldsymbol x,t)=\mathbb E[f_0(\boldsymbol X_t)\mid \boldsymbol X_0=\boldsymbol x],
-  \qquad V(\boldsymbol x,t)=e^{-rt}u(\boldsymbol x,t).
+  \begin{aligned}
+    u(\boldsymbol x,t)&=\mathbb E[f_0(\boldsymbol X_t)\mid \boldsymbol X_0=\boldsymbol x],\\
+    V(\boldsymbol x,t)&=e^{-rt}u(\boldsymbol x,t).
+  \end{aligned}
 \]
 例如，单资产欧式看涨期权的到期支付为 $(S-K)_+$，对应的初值为 $f_0(x)=(e^x-K)_+$。由独立平稳增量，
-$u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)]$。
+\[
+  u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)].
+\]
 对右侧作二阶 Taylor 展开，利用 $\Delta X_i$ 的均值为 $a_i\delta$、方差为 $\sigma_i^2\delta$，两边相减后除以 $\delta$ 并取极限，得到
 \[
-  u_t=\sum_{i=1}^d\bigl(a_i u_{x_i}+D_i u_{x_i x_i}\bigr),
-  \qquad D_i=\sigma_i^2/2,\qquad u(\boldsymbol x,0)=f_0(\boldsymbol x).
+  \begin{gathered}
+  u_t=\sum_{i=1}^d\bigl(a_i u_{x_i}+D_i u_{x_i x_i}\bigr),\\
+  D_i=\sigma_i^2/2,\quad u(\boldsymbol x,0)=f_0(\boldsymbol x).
+  \end{gathered}
 \]
 这就是本文研究的漂移扩散方程。当各资产的波动率相同时，扩散项化为 $D\Delta u$。为在有限区域内比较数值算法，我们在区间或方盒上使用零边界条件，并选择可以独立计算参考解的初值。
 
+\vspace{4pt}
 \section{主要工作}
 \label{sec:work}
 
@@ -76,12 +137,14 @@ $u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)]$。
 
 第~\ref{sec:pinn}节采用 PINN 近似解，以减少对完整空间网格的存储需求，并通过一维实验比较不同的训练方式和初值。第~\ref{sec:compare}节在相同查询点和误差上限下比较各方法的耗时与内存。下文将需要计算 $u(\boldsymbol x,t)$ 的时空点 $(\boldsymbol x,t)$ 称为查询点。
 
+\par\endgroup
+\newpage
 \subsection{数值实验}
 \label{sec:experiments}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
-  \small
+  \footnotesize
   \caption{报告所列数值实验}
   \label{tab:experiments}
   \begin{tabularx}{\linewidth}{@{}lYl@{}}
@@ -91,7 +154,7 @@ $u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)]$。
     \experimentrow{walk-check}{在小网格上用离散期望核对随机游走实现}{\ref{sec:walk-error}节}
     \experimentrow{walk-samples}{固定网格，比较路径数对抽样误差的影响}{\ref{sec:walk-error}节}
     \experimentrow{walk-grid}{固定路径数，比较网格加密对离散偏差和总误差的影响}{\ref{sec:walk-error}节}
-    \experimentrow{walk-cost}{分别改变空间分段数和时间步数，测量单点求解耗时}{\ref{sec:walk-cost}节}
+    \experimentrow{walk-cost}{改变空间分段数和时间步数，测量单点耗时}{\ref{sec:walk-cost}节}
     \experimentrow{walk-parallel}{比较反向随机游走的串行与 OpenMP 并行耗时}{\ref{sec:walk-cost}节}
     \experimentrow{kernel}{比较卷积核大小对整条曲线的求解误差和耗时的影响}{\ref{sec:kernel-test}节}
     \experimentrow{conv-parallel}{比较两种网格规模下整曲线卷积的 OpenMP 加速比}{\ref{sec:conv-parallel}节}
@@ -99,9 +162,9 @@ $u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)]$。
     \experimentrow{pinn-train}{比较 PINN 的初边值约束方式和优化器}{\ref{sec:pinn-train}节}
     \experimentrow{pinn-positive}{更换一维初值，检验 PINN 的非负性和求解误差}{\ref{sec:pinn-positive}节}
     \experimentrow{pinn-centers}{训练条件 PINN 并预测训练中未使用的峰位置}{\ref{sec:pinn-centers}节}
-    \experimentrow{one-d}{在三档误差上限下比较一维七点查询的耗时与内存}{\ref{sec:one-d}节}
+    \experimentrow{one-d}{三档误差上限下一维七点查询的耗时与内存}{\ref{sec:one-d}节}
     \experimentrow{multi-d}{在一至六维比较三种方法的耗时与峰值内存}{\ref{sec:multi-d}节}
-    \experimentrow{fd-refinement}{检验经典差分格式的加密规律，分解时间与空间误差}{附录~\ref{app:fd}}
+    \experimentrow{fd-refinement}{差分格式的网格加密与时间、空间误差分解}{附录~\ref{app:fd}}
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -144,7 +207,6 @@ $u(\boldsymbol x,t+\delta)=\mathbb E[u(\boldsymbol x+\Delta\boldsymbol X,t)]$。
 \label{sec:walk-stencil}
 
 记 $x_i=ih$、$t_k=k\tau$，用 $U_i^k$ 表示 $u(x_i,t_k)$ 的网格近似。设第 $k$ 层已知，要求内部节点在下一层的值 $U_i^{k+1}$。在 $(x_i,t_k)$ 处，时间上向前取一步，空间上向左右各取一步。记此处的真解为 $u$，则在解足够光滑时有
-
 \[
 \begin{aligned}
 u(x_i,t_k+\tau)&=u+\tau u_t+O(\tau^2),\\
@@ -152,17 +214,13 @@ u(x_i\pm h,t_k)&=u\pm h u_x+\tfrac12 h^2u_{xx}
                  \pm\tfrac16 h^3u_{xxx}+O(h^4).
 \end{aligned}
 \]
-
 左右两个展开式相减，偶次项相消，除以 $2h$ 得到 $u_x$ 的二阶近似。两式相加再减去中心值的两倍，奇次项相消，除以 $h^2$ 得到 $u_{xx}$ 的二阶近似。将这两个近似代入方程，时间导数用向前差商代替，便得到
-
 \[
 \frac{U_i^{k+1}-U_i^k}{\tau}
 =a\frac{U_{i+1}^k-U_{i-1}^k}{2h}
 +D\frac{U_{i+1}^k-2U_i^k+U_{i-1}^k}{h^2}.
 \]
-
 令 $\lambda=D\tau/h^2$、$b=a\tau/(2h)$。把等号右侧按三个节点收集，得到每一步实际使用的更新式
-
 \begin{equation}
 \begin{aligned}
 &U_i^{k+1}=p_-U_{i-1}^k+p_0U_i^k+p_+U_{i+1}^k,
@@ -171,39 +229,34 @@ u(x_i\pm h,t_k)&=u\pm h u_x+\tfrac12 h^2u_{xx}
 \end{aligned}
   \label{eq:stencil}
 \end{equation}
-
 这个更新式称为三点差分格式。扩散把相同的权重 $\lambda$ 分给左右邻点，漂移把右侧权重增加 $b$、左侧权重减少 $b$。三个权重之和恒为 1。如果还满足条件 $p_0\geq0$ 和 $\lambda\geq|b|$，即
-
 \[
 \frac{D\tau}{h^2}\leq\frac12,\qquad |a|h\leq2D.
 \]
-
 此时 $\{p_-,p_0,p_+\}$ 构成三个转移方向的概率分布，见图~\ref{fig:stencil}。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=.90\linewidth]{figures/stencil-and-backward-walk.png}
+  \includegraphics[width=\linewidth]{figures/stencil-and-backward-walk.png}
   \caption{三点差分与一步反向游走。左图的三条箭头共同参与一次加权求和。右图的三条箭头是同一条路径的三个可能去向，每次只取一条。两图中的左、右均指空间位置。}
   \label{fig:stencil}
 \end{figure}
 
 \subsection{模拟反向随机游走求解三点差分格式}
 
-
 令 $\xi$ 取 $-1,0,1$，相应概率为 $p_-,p_0,p_+$。当三个权重均非负时，式~\eqref{eq:stencil} 可以写成
 \[
 U_i^{k+1}=\mathbb E[U_{i+\xi}^{k}].
 \]
-在全空间格点上重复这一关系，到初始层就得到
+取相互独立且均与 $\xi$ 同分布的 $\xi_1,\ldots,\xi_n$。在全空间格点上重复这一关系，到初始层就得到
 \[
-U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)\right],
-\qquad \xi_1,\ldots,\xi_n\ \text{独立且均与 $\xi$ 同分布}.
+U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)\right].
 \]
 因此可以从查询点 $(x_i,t_n)$ 出发，沿时间轴向初始层回溯。每一步将空间位置左移 $h$、保持不动或右移 $h$。这里的“反向”是指从查询时刻退回初始时刻。图~\ref{fig:walk-paths}给出了两条路径。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=.70\linewidth]{figures/backward-walk-paths.png}
+  \includegraphics[width=\linewidth]{figures/backward-walk-paths.png}
   \caption{两条路径均从 $(0.5,0.5)$ 出发。虚线在第 $14$ 步首次碰到右边界，样本值为零。实线走完 $40$ 步，到初始时刻的 $x=0.4$，样本值为 $f_0(0.4)$。}
   \label{fig:walk-paths}
 \end{figure}
@@ -215,7 +268,8 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 \]
 用 $M$ 条独立路径的样本平均估计这个期望，得到算法~\ref{alg:walk}。
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[!htb]
+\small\hrule height .55pt\relax\vspace{2pt}
 \caption{用反向随机游走估计单个网格点的解}
 \label{alg:walk}
 \textbf{输入}\quad 查询点 $(ih,t_n)$、空间分段数 $N$、初值 $f_0$、
@@ -232,6 +286,7 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 \end{enumerate}
 \item 返回 $\widehat u=S/M$。触边停止的路径仍计入分母。
 \end{enumerate}
+\vspace{2pt}\hrule height .4pt
 \end{algorithm}
 
 例如\experiment{walk-check} 取 $N=n=8$，则 $h=1/8$、$\tau=1/16$，三个概率依次为 $0.15,0.60,0.25$。假设路径回溯到 $x_1=1/8$，离初始层只剩一步。向左会碰到端点，这条路径记 $0$。留在原处或向右则分别记 $f_0(1/8)$ 或 $f_0(1/4)$。按三种走法的概率加权，这一步所得样本值的期望是 $0.15\cdot0+0.60f_0(1/8)+0.25f_0(1/4)$。这给出了无需存储整张时空网格的单点算法。
@@ -241,40 +296,38 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 
 \textbf{小网格检验。} 用抽样均值核对连续解，会把网格偏差和抽样波动混在一起，使实现错误难以定位。\experiment{walk-check} 先固定网格，用可直接算出的离散期望检验路径算法。在 $N=n=8$ 时，先让 R 参考实现与串行 C++ 实现从同一随机状态生成 256 条路径。逐项核对样本值之和 $\sum_m Y_m$、平方和 $\sum_m Y_m^2$、未触边路径数和所有路径实际走过的总步数，两种实现的最大绝对差小于 $10^{-12}$。再独立模拟 10 批，每批 4096 条路径。十批均值与离散期望的绝对差除以理论标准误 $\sqrt{\operatorname{Var}(Y)/(10\times4096)}$，得到 $z=0.0502879$，即十批均值与离散期望仅相差约 0.05 个标准误，通过预设的 $z<4$ 检验。
 
-\textbf{理论误差分析。} 随机游走算法的误差有两个来源，一是差分格式的离散化带来的误差，二是蒙特卡洛 模拟的随机误差。
+\textbf{理论误差分析。} 随机游走算法的误差有两个来源，一是差分格式的离散化带来的误差，二是蒙特卡洛模拟的随机误差。
 
 记 $u_{\rm disc}=U_i^n$，$u_\star=u_\star(x_i,T)$。将 $\widehat u-u_\star$ 拆成 $\widehat u-u_{\rm disc}$ 和 $u_{\rm disc}-u_\star$，前一项的期望为零，平方取期望时交叉项消失，故
-
 \[
 \mathbb E[(\widehat u-u_\star)^2]
 =\underbrace{(u_{\rm disc}-u_\star)^2}_{\text{网格偏差的平方}}
 +\underbrace{\operatorname{Var}(Y)/M}_{\text{抽样方差}} .
 \]
-
 \textbf{固定网格增加路径数。} 给定网格，单条路径的样本值方差 $\operatorname{Var}(Y)$ 固定。由标准误 $\sqrt{\operatorname{Var}(Y)/M}$ 可知，要使标准误减半，须将 $M$ 增至四倍。\experiment{walk-samples} 在 $(N,n)=(8,8)$ 和 $(16,32)$ 两种网格上，分别取 $M=256,1024,4096,16384$，每种配置独立重复 30 批。图~\ref{fig:walk-error}显示，以离散解为参照的 RMSE 总体随 $M$ 增大而下降，与理论标准误的 $M^{-1/2}$ 趋势一致。在粗网格上，$M=16384$ 时，以离散解为参照的 RMSE 已降至 $1.20\times10^{-3}$，以连续解为参照的 RMSE 仍为 $2.67\times10^{-3}$，接近该网格的离散偏差 $2.39\times10^{-3}$。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=.98\linewidth]{code/02-walk-samples/figure.png}
+  \includegraphics[width=\linewidth]{code/02-walk-samples/figure.png}
   \caption{固定两种网格时的单点抽样误差。每个实测值取自 30 批独立估计。以离散解为参照的 RMSE 衡量抽样波动，水平参考线给出同一网格对连续解的绝对偏差。}
   \label{fig:walk-error}
 \end{figure}
 
 \textbf{固定路径数细化网格。} \experiment{walk-grid} 固定每批 $M=4096$，令 $n=N^2/8$，从而保持 $D\tau/h^2=0.2$。下表的两列 RMSE 分别以离散解、连续解为参照，均由 30 个批次的估计计算。前两行沿用\experiment{walk-samples} 在同一配置下的批次。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{walk-grid}在固定路径数下细化网格的结果}
-  \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
     \toprule
-    $(N,n)$ & 离散解与连续解的绝对差 & 以离散解为参照的 RMSE & 以连续解为参照的 RMSE\\
+    $(N,n)$ & 离散偏差 & 离散 RMSE & 连续 RMSE\\
     \midrule
     $(8,8)$ & $2.39\times10^{-3}$ & $3.15\times10^{-3}$ & $3.77\times10^{-3}$\\
     $(16,32)$ & $5.75\times10^{-4}$ & $2.75\times10^{-3}$ & $2.71\times10^{-3}$\\
     $(32,128)$ & $1.42\times10^{-4}$ & $3.22\times10^{-3}$ & $3.22\times10^{-3}$\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
 \end{table}
 
 空间步长每减半一次，离散偏差约降为原来的四分之一。最后一次细化把偏差降至 $1.42\times10^{-4}$，远低于约 $3\times10^{-3}$ 的抽样误差，因此有限批次测得的总 RMSE 仍可回升。此时增加路径数能直接降低主导误差，仅靠继续细化网格很难进一步降低总误差。
@@ -286,29 +339,29 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 
 \textbf{时间与空间网格的成本。} \experiment{walk-cost} 固定 $M=16384$ 和 2 个线程。固定 $N=64$ 时，$n$ 从 256 增至 2048，耗时从 24.33 增至 109.13 毫秒。固定 $n=1024$ 时，$N$ 从 8 增至 128，耗时从 47.57 增至 94.25 毫秒，而每条路径平均实际步数仅从约 998 增至 1007。两个扫描各自计时，交点 $(64,1024)$ 有两组独立观测。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=.98\linewidth]{code/04-walk-grid-cost/figure.png}
+  \includegraphics[width=\linewidth]{code/04-walk-grid-cost/figure.png}
   \caption{两个线程在同一查询点上的完整调用耗时。左图固定空间网格，右图固定时间网格。点为九轮计时中位数，误差棒给出四分位区间。}
   \label{fig:walk-cost}
 \end{figure}
 
 每条路径至多走 $n$ 步，单点的路径循环最多做 $O(Mn)$ 步。固定 $M,n$ 时，每步只访问当前位置，对 $N$ 的单步操作数为常数。完整调用还要校验长度为 $N+1$ 的初值数组。网格也会改变三种转移的概率，因此实际耗时仍随 $N$ 变化。
 
-\textbf{固定任务比较串行与并行。} 一次模拟随机游走内部必须逐步推进，随机游走之间则可以独立模拟。\experiment{walk-parallel} 取 $N=64,n=512,M=65536$。每个查询点的路径分成 16 个逻辑块，每块绑定一条 L’Ecuyer-CMRG 随机流。OpenMP 在线程间分配这些块，最终按固定顺序归约。同一轮各实现使用相同的路径，估计值、标准误、未触边路径数和实际总步数均一致。加速比为关闭 OpenMP 单独编译的串行版耗时中位数除以该配置的耗时中位数。
+\textbf{固定任务比较串行与并行。} 每条随机游走路径必须逐步推进，随机游走之间则可以独立模拟。\experiment{walk-parallel} 取 $N=64,n=512,M=65536$。每个查询点的路径分成 16 个逻辑块，每块绑定一条 L’Ecuyer-CMRG 随机流。OpenMP 在线程间分配这些块，最终按固定顺序归约。同一轮各实现使用相同的路径，估计值、标准误、未触边路径数和实际总步数均一致。加速比为关闭 OpenMP 单独编译的串行版耗时中位数除以该配置的耗时中位数。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{walk-parallel}在不同线程数下的单点求解耗时与加速比}
-  \begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
     \toprule
-    实现 & 串行 C++ & OpenMP 1 线程 & 2 线程 & 4 线程 & 8 线程\\
+    实现 & 串行 & 1 线程 & 2 线程 & 4 线程 & 8 线程\\
     \midrule
-    完整求解中位数（毫秒） & 311.58 & 305.69 & 154.12 & 80.94 & 50.42\\
+    耗时（ms） & 311.58 & 305.69 & 154.12 & 80.94 & 50.42\\
     加速比 & 1.00 & 1.02 & 2.02 & 3.85 & 6.18\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
 \end{table}
 
 8 线程效率为 $6.18/8\approx77\%$。不同路径可并行，同一路径的下一步依赖当前位置，各条路径触边停止的时间不同，也会使各块实际执行的步数不同。对少量查询点，可以把计算预算集中在这些点上。若要求整条高精度曲线，每增加一个点都要再模拟一批路径。
@@ -321,7 +374,6 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 \subsection{从随机游走推导解析解}
 
 第~\ref{sec:walk}节通过增加随机游走路径条数 $M$，估计一个固定网格上的期望。现在固定物理时间 $t>0$，把每条路径的步长缩小、步数增加，考察\textbf{终点的分布}。先将空间取为整条实线，使每一步都使用相同的三个概率。此时各步位移独立。记一步的实际空间位移为 $\eta\in\{-h,0,h\}$，直接代入三点权重得
-
 \[
 \begin{aligned}
 \mathbb E[\eta]&=h(p_+-p_-)=a\tau,\\
@@ -329,24 +381,19 @@ U_i^n=\mathbb E\!\left[f_0\left(x_i+h\sum_{k=1}^n\xi_k\right)
 \operatorname{Var}(\eta)&=2D\tau-a^2\tau^2.
 \end{aligned}
 \]
-
 第一个等式表明每走一个时间步，平均位置移动 $a\tau$。停留一步时，空间位移 $\eta=0$，所以第二个等式只需计入左移和右移两种情形。设 $t=n\tau$，从 $x$ 出发回溯 $n$ 步的终点是 $X_n=x+\sum_{m=1}^n\eta_m$。由独立性，终点的均值和方差为
-
 \[
-\mathbb E[X_n]=x+at,\qquad
-s_n^2:=\operatorname{Var}(X_n)
-=n(2D\tau-a^2\tau^2)=2Dt-a^2t\tau.
+\begin{aligned}
+  \mathbb E[X_n]&=x+at,\\
+  s_n^2:=\operatorname{Var}(X_n)&=n(2D\tau-a^2\tau^2)=2Dt-a^2t\tau.
+\end{aligned}
 \]
-
 沿满足第~\ref{sec:walk-stencil}节概率条件的网格令 $h,\tau\to0$。总方差趋于 $2Dt>0$，而单步中心化位移的绝对值至多为 $h+|a|\tau\to0$。因此，对任意固定的 $\varepsilon>0$，网格足够细时，每一步对中心化总和的贡献都小于 $\varepsilon s_n$。这正好满足独立小步和的 Lindeberg 条件 \cite{cmu36752}。中心极限定理于是给出
-
 \[
 \frac{X_n-x-at}{s_n}\;\Longrightarrow\;\mathcal N(0,1),
 \qquad X_n\;\Longrightarrow\;\mathcal N(x+at,2Dt).
 \]
-
 对有界连续初值 $f_0$，依分布收敛还意味着 $\mathbb E[f_0(X_n)]$ 收敛到极限分布下的期望。在全空间上，路径的终点落在 $y$ 时，样本值就是该处的初值 $f_0(y)$。用终点的正态密度对 $f_0(y)$ 加权积分，便得到全空间初值问题的解
-
 \[
 \begin{aligned}
 G_t(z)&=\frac{1}{\sqrt{4\pi Dt}}\exp\!\left(-\frac{z^2}{4Dt}\right),\\
@@ -354,53 +401,44 @@ u(x,t)&=\int_{\mathbb R}f_0(y)G_t(y-x-at)\,dy
        =(G_t*f_0)(x+at).
 \end{aligned}
 \]
-
 还可以直接验证这个积分满足原方程。设 $w(z,t)=(G_t*f_0)(z)$。直接对核求导可验 $\partial_tG_t=D\partial_{zz}G_t$，故 $w_t=Dw_{zz}$。再取 $z=x+at$，链式法则给出 $u_t=w_t+aw_z=Du_{xx}+au_x$。当 $t\downarrow0$ 时，高斯核的质量集中到原点，$u(x,t)\to f_0(x)$。因此该积分同时满足方程与初值。第 1 节看涨期权的支付随对数价格呈指数增长，仍可由风险中性期望直接得到这一积分，因为正态分布具有有限的指数矩。
 
 若 $d$ 个方向独立且扩散系数同为 $D$，其联合密度是各方向一维核的乘积，得到多维公式
-
 \[
 u(\boldsymbol x,t)=\int_{\mathbb R^d}f_0(\boldsymbol y)
 \frac{\exp[-\|\boldsymbol y-\boldsymbol x-\boldsymbol a t\|^2/(4Dt)]}{(4\pi Dt)^{d/2}}
 \,d\boldsymbol y .
 \]
-
 \subsection{零边界条件的处理}
 
 设想两条自由路径最后到达同一个内点，其中一条始终留在 $(0,1)$，另一条在中途越过了 $0$ 又返回。按上节的全空间公式，两条路径都取终点处的初值。在零边界的区间问题中，第一条仍取这个初值，第二条在首次触边时就已记为零。仅把全空间积分的上下限改成 $0$ 和 $1$，只筛选了终点，无法表达首次触边。随机游走可以逐步检查触边，卷积则需要构造一个对所有时刻都满足边界条件的解。
 
 \textbf{先消去漂移。} 为利用对称的热核，令 $u(x,t)=e^{-\beta x-\gamma t}v(x,t)$。求导时，空间一阶导数中的括号为 $v_x-\beta v$，二阶导数中的括号为 $v_{xx}-2\beta v_x+\beta^2v$，时间导数中的括号为 $v_t-\gamma v$。代入 $u_t=au_x+Du_{xx}$，约去公共指数因子得到
-
 \[
 v_t=Dv_{xx}+(a-2D\beta)v_x+(\gamma-a\beta+D\beta^2)v.
 \]
-
 取 $\beta=a/(2D)$、$\gamma=a^2/(4D)$，最后两项同时消失。于是 $v$ 满足热方程 $v_t=Dv_{xx}$，初值变为 $g(x)=e^{\beta x}f_0(x)$。指数因子在端点有限且非零，所以 $v(0,t)=v(1,t)=0$。
 
 \textbf{再对变换后的初值作奇延拓。} 先定义 $\widetilde g(x)=g(x)$（$0\le x\le1$）、$\widetilde g(-x)=-g(x)$（$0\le x\le1$），然后令 $\widetilde g(x+2)=\widetilde g(x)$。延拓后的函数既关于 0 为奇函数，也满足 $\widetilde g(1+z)=-\widetilde g(1-z)$。图~\ref{fig:odd-extension}给出了本例延拓后的形状。这个构造与区间热方程的正弦展开相对应 \cite{cuhk5030}。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=.86\linewidth]{figures/odd-extension-boundary.png}
+  \includegraphics[width=\linewidth]{figures/odd-extension-boundary.png}
   \caption{变换后初值的奇延拓。端点两侧的镜像点到端点距离相等，偶对称的高斯核赋予它们相同权重。两点的函数值相反，卷积贡献恰好抵消。}
   \label{fig:odd-extension}
 \end{figure}
 
 取任一端点 $b\in\{0,1\}$，把全空间热卷积在 $b$ 两侧的项配对，便能直接检查边界值
-
 \[
 (G_t*\widetilde g)(b)
 =\int_0^\infty G_t(z)
    [\widetilde g(b-z)+\widetilde g(b+z)]\,dz=0 .
 \]
-
 因此 $v=G_t*\widetilde g$ 在区间内满足热方程，初时刻还原 $g$，任意 $t>0$ 时两端保持为零。由热方程初边值问题的唯一性，其限制在 $[0,1]$ 上就是所求解。乘回指数因子便得
-
 \[
 u(x,t)=e^{-\beta x-\gamma t}
        \int_{\mathbb R}G_t(z)\widetilde g(x-z)\,dz,\qquad 0\le x\le1 .
 \]
-
 对方程~\eqref{eq:1d}，$\beta=2$、$\gamma=0.2$，所以 $g(x)=\sin(\pi x)$，奇延拓后的函数恰为整条实线上的同一正弦函数。因 $g''=-\pi^2g$，设 $v(x,t)=A(t)\sin(\pi x)$ 代入热方程，得到 $A'=-D\pi^2 A$、$A(0)=1$。故 $A(t)=e^{-D\pi^2t}$，恢复 $u$ 后正好得到精度实验使用的 $e^{-2x-(0.05\pi^2+0.2)t}\sin(\pi x)$。这个参照值可以在任意查询点直接计算。
 
 这里能用同一个高斯核在各位置做卷积，依赖于变换后方程的系数为常数。边界上的抵消则来自端点两侧的镜像。在多维时，我们沿方盒的各坐标方向作同样的反射。若系数随位置变化，或边界无法这样反射，就需要重新构造求解方法。
@@ -408,17 +446,15 @@ u(x,t)=e^{-\beta x-\gamma t}
 \subsection{用标准差确定卷积核大小}
 
 $G_T$ 在整条实线上都有正权重，计算时只能保留一个有限长的离散数组。设 $Z$ 的密度为 $G_T$。取 $s_T=\sqrt{2DT}$，则 $Z/s_T$ 服从标准正态分布。把截断半径取为 $R=c s_T$ 后，所舍弃的核质量等于
-
 \[
 \int_{|z|>c s_T}G_T(z)\,dz
 =\mathbb P(|Z|>c s_T)=2[1-\Phi(c)],
 \]
-
 其中 $\Phi$ 是标准正态分布函数。只要 $c$ 相同，无论 $D$ 和 $T$ 如何变化，遗漏的核质量比例就相同。若让核始终包含相同数量的格点，加密空间网格会使卷积核的物理截断半径缩小，所遗漏的比例反而增大。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{不同截断半径对应的高斯核尾部质量}
   \begin{tabularx}{\linewidth}{@{}Yr@{}}
     \toprule
@@ -437,17 +473,14 @@ $G_T$ 在整条实线上都有正权重，计算时只能保留一个有限长�
 \]估计中对所有贡献取了绝对值，实际卷积会有正负相消，测得的误差可以小得多。
 
 把物理半径换成格点数，需要向上取整。记 $K=\lceil c s_T/h\rceil$、$W=2K+1$，则左右各取 $K$ 个邻点，加中心点共 $W$ 项。用网格宽度 $h$ 代替积分微元，在节点 $x_j$ 上计算
-
 \[
 \widehat u(x_j,T)=e^{-\beta x_j-\gamma T}
 \sum_{\ell=-K}^{K}w_\ell\,\widetilde g(x_j-\ell h),
-\qquad w_\ell=hG_T(\ell h).
+\enspace w_\ell=hG_T(\ell h).
 \]
-
 例如 $D=0.05,T=0.5,N=512$ 时，$s_T\approx0.22361$，取 $c=3$ 得 $K=\lceil3\times0.22361\times512\rceil=344$，$W=689$。离散卷积核也可用同样的方式控制尾部质量。$G_T$ 在正半轴递减，因而 $h\sum_{\ell>K}G_T(\ell h)\le\int_{Kh}^\infty G_T(z)\,dz$，负半轴与之对称。\textbf{这个界只针对删去的尾部。} 完整离散和代替积分还有求积误差，因而应在固定 $c$ 时加密网格检查求积精度，在固定网格时增大 $c$ 检查截断影响。实现保留原权重 $hG_T(\ell h)$，若把有限权重重新归一化，卷积核内的每一项都会被额外放大。
 
 有了 $K$ 还需确定卷积核覆盖到区间外时所用的初值。网格上的奇延拓可用一次取模和一次反射实现。对任意整数下标 $m$，令 $r=m\bmod (2N)\in\{0,\ldots,2N-1\}$。记原区间的节点值为 $g_j=g(jh)$（$0\le j\le N$），则
-
 \[
 \widetilde g(mh)=
 \begin{cases}
@@ -455,10 +488,10 @@ g_r, & 0\le r\le N,\\
 -g_{2N-r}, & N<r<2N .
 \end{cases}
 \]
-
 例如 $m=-1$ 映到 $r=2N-1$，给出 $-g_1$。$m=N+1$ 给出 $-g_{N-1}$。同一规则在 $K>N$、卷积核覆盖范围跨越多个延拓区间时仍然适用。实现先算好延拓数组、对称权重和各点的指数因子，再对每个查询点读出一段连续的 $W$ 项并做内积。边界处的镜像贡献在理论上成对相消。程序在将两个端点置零之前先记录端点残差，用于检验延拓。
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[!htb]
+\small\hrule height .55pt\relax\vspace{2pt}
 \caption{用周期奇延拓和高斯卷积计算零边界问题的终态}
 \label{alg:convolution}
 \textbf{输入}\quad 初值 $f_0$、系数 $a,D$、终止时刻 $T$、空间分段数 $N$、截断倍数 $c$ 和查询节点编号集合 $J$。\\
@@ -474,6 +507,7 @@ g_r, & 0\le r\le N,\\
 \end{enumerate}
 \item 若查询包含端点，先记录端点残差，再将端点值置零。返回各查询节点的结果。
 \end{enumerate}
+\vspace{2pt}\hrule height .4pt
 \end{algorithm}
 
 在固定 $D,T$ 下，$W$ 约为 $2c\sqrt{2DT}\,N$。单点内积需要 $O(W)$ 次运算，整条曲线需要 $O(NW)$，约随 $cN^2$ 增长。卷积核大小因此同时决定精度与单点的工作量。下节分别考察增加 $c$ 的代价，以及多个输出点可并行计算时的收益。
@@ -481,33 +515,33 @@ g_r, & 0\le r\le N,\\
 \subsection{卷积核大小对精度和耗时的影响}
 \label{sec:kernel-test}
 
-\experiment{kernel} 固定 $N=512$、2 个线程，一次计算全部 513 个节点。表中 RMSE 仅对 511 个内部节点与解析解的差取均方根。耗时来自另一次专门计时。分别测量复用已准备输入的求解，以及为新输入准备卷积权重与延拓数组后求解的完整调用，两行均取各自的 9 轮中位数。
+\experiment{kernel} 固定 $N=512$、2 个线程，一次计算全部 513 个节点。表中 RMSE 仅对 511 个内部节点与解析解的差取均方根。耗时来自另一次专门计时。分别测量复用已准备输入的求解，以及为新输入准备卷积权重与延拓数组后求解的完整调用，两列均取各自的 9 轮中位数。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{kernel}在不同卷积核大小下的误差与耗时}
-  \begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
     \toprule
-    覆盖倍数 $c$ & 1 & 2 & 3 & 4 & 6 & 8\\
+    $c$ & $W$ & 内点 RMSE & 求解（ms） & 完整调用（ms）\\
     \midrule
-    卷积核大小 $W$ & 231 & 459 & 689 & 917 & 1375 & 1833\\
-    内部节点 RMSE & $3.84\times10^{-2}$ & $1.12\times10^{-3}$ & $4.65\times10^{-4}$ & $1.62\times10^{-5}$ & $1.90\times10^{-10}$ & $5.40\times10^{-16}$\\
-    已准备输入，求解（毫秒） & 0.119 & 0.181 & 0.255 & 0.311 & 0.439 & 0.567\\
-    新输入，准备与求解（毫秒） & 0.271 & 0.357 & 0.433 & 0.509 & 0.660 & 0.807\\
+    1 & 231 & $3.84\times10^{-2}$ & 0.119 & 0.271\\
+    2 & 459 & $1.12\times10^{-3}$ & 0.181 & 0.357\\
+    3 & 689 & $4.65\times10^{-4}$ & 0.255 & 0.433\\
+    4 & 917 & $1.62\times10^{-5}$ & 0.311 & 0.509\\
+    6 & 1375 & $1.90\times10^{-10}$ & 0.439 & 0.660\\
+    8 & 1833 & $5.40\times10^{-16}$ & 0.567 & 0.807\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
 \end{table}
 
 以 $10^{-4}$ 的误差目标为例，本题 $\|g\|_\infty=1$、$C_{\max}=e^{-0.1}$。取 $c=4$ 时，截断绝对误差上界约为 $5.73\times10^{-5}$，给求积误差留出了余量。在这组网格上，包含两种误差的实测内部节点 RMSE 为 $1.62\times10^{-5}$。此时求解需 0.311 毫秒，计入输入准备则需 0.509 毫秒。
 
 为何本例在 $c=8$ 时可以接近双精度舍入水平？将 $\sin[\pi(x_j-\ell h)]$ 按角差展开。由于 $w_\ell=w_{-\ell}$，含 $\sin(\pi\ell h)$ 的奇函数项逐项抵消，留下
-
 \[
 \sum_{\ell=-K}^{K}w_\ell\sin[\pi(x_j-\ell h)]
 =\sin(\pi x_j)\sum_{\ell=-K}^{K}w_\ell\cos(\pi\ell h).
 \]
-
 对这个单一模态，在精确算术下，卷积对变换后初值的作用只是改变振幅，截断和求积误差体现在右侧的振幅因子与精确因子 $e^{-D\pi^2T}$ 的差上。增大卷积核后该差在本例中已极小。换用包含更高空间频率的初值时，即使尾部质量同样小，网格仍须足够细才能分辨振荡。
 
 \subsection{整条曲线的 OpenMP 并行加速}
@@ -515,20 +549,20 @@ g_r, & 0\le r\le N,\\
 
 选定卷积核大小后，每个查询点的内积相互独立。\experiment{conv-parallel} 固定 $c=6$，比较 $N=512$ 和 $8192$ 两条曲线。预先建立奇延拓数组、核权重和指数恢复因子。OpenMP 将不同输出节点静态分给线程。各线程读同一份延拓数组和卷积权重，各写自己的输出位置，点与点之间无需合并局部和。Armadillo 内部并行已关闭，BLAS 使用单线程，使测得的加速比对应这一层并行。下表以同一卷积程序在该网格上的单线程耗时中位数为基线，即 $S_p=T_1/T_p$。两种规模均使用 1、2、4、8 个线程，每种配置预热后测量 9 轮。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{conv-parallel}整条曲线求解的耗时和并行加速比}
-  \begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
     \toprule
-    输入已准备好的整曲线求解 & 1 线程 & 2 线程 & 4 线程 & 8 线程\\
+    输入已准备 & 1 线程 & 2 线程 & 4 线程 & 8 线程\\
     \midrule
-    $N=512$，513 点（毫秒） & 0.704 & 0.444 & 0.287 & 0.239\\
+    $N=512$（ms） & 0.704 & 0.444 & 0.287 & 0.239\\
     $N=512$ 加速比 & 1.00 & 1.58 & 2.45 & 2.95\\
-    $N=8192$，8193 点（毫秒） & 173.95 & 91.42 & 46.46 & 24.82\\
+    $N=8192$（ms） & 173.95 & 91.42 & 46.46 & 24.82\\
     $N=8192$ 加速比 & 1.00 & 1.90 & 3.74 & 7.01\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
 \end{table}
 
 大网格的每个输出点需要计算长度为 21983 的内积，线程调度开销更容易被分摊。8 线程的纯求解加速为 7.01 倍，把输入准备和求解合在一次调用中实测，加速为 6.35 倍。小网格的 8 线程纯求解加速为 2.95 倍，固定的调用和调度开销所占比例较高。对于本例的固定时刻整条曲线，直接卷积省去了逐时间步推进和逐点抽样。所需的卷积核大小取决于目标误差，并行加速比则与曲线长度和每个输出点的计算量有关。
@@ -545,12 +579,12 @@ g_r, & 0\le r\le N,\\
 
 PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的时空点上计算方程残差，训练后将查询坐标直接输入网络。使用两个宽为 $32$ 的隐藏层时，每增加一个空间坐标，第一层增加 $32$ 个权重。训练的内存也包括配点、求导中间量及优化器状态，因此还取决于配点数和网络规模。
 
-\experiment{a100}在同一张 NVIDIA A100 上比较经典显式 Euler 与 PINN，计算六维问题在同一批 $4096$ 个点上 $t=T$ 时的解。显式 Euler 每轴分为 $16$ 段，实测峰值显存为 $368.5$ MiB，相对均方根误差为 $2.91\%$。此处的相对误差是预测误差的二范数除以同批解析解的二范数。PINN 在三个随机种子下的峰值显存与相对误差中位数分别为 $46.5$ MiB 和 $1.87\%$。这组测量用于观察固定网格的显存开销。第~\ref{sec:multi-d}节进一步在相同精度要求下比较三种方法。
+\experiment{a100}在同一张 NVIDIA A100 上比较经典显式 Euler 与 PINN，计算六维问题在同一批 $4096$ 个点上 $t=T$ 时的解。显式 Euler 每轴分为 $16$ 段，实测峰值显存为 $368.5$ MiB，相对均方根误差为 $2.91\%$。此处的相对误差是预测误差的二范数除以同批解析解的二范数。PINN 在三个随机种子下的峰值显存与相对误差中位数分别为 $46.5$ MiB 和 $1.87\%$，相对误差范围为 $1.73\%$ 至 $1.95\%$。这组测量用于观察固定网格的显存开销。第~\ref{sec:multi-d}节进一步在相同精度要求下比较三种方法。
 
 \subsection{PINN 的构造与训练}
 \label{sec:pinn-train}
 
-以方程~\eqref{eq:1d} 为例。我们使用包含两个隐藏层、每层 $32$ 个 $\tanh$ 单元的前馈网络。给定近似解 $u_\theta(x,t)$，用自动微分计算时间导数与空间导数，并在内部配点上计算方程残差 \cite{raissi2019}
+以方程~\eqref{eq:1d} 为例。我们使用包含两个隐藏层、每层 $32$ 个 $\tanh$ 单元的前馈网络。给定近似解 $u_\theta(x,t)$，用自动微分计算时间导数与空间导数，并在内部配点计算残差~\cite{raissi2019}
 \[
   R_\theta(x,t)=\partial_tu_\theta(x,t)-a\,\partial_xu_\theta(x,t)
     -D\,\partial_{xx}u_\theta(x,t).
@@ -564,7 +598,8 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 \end{equation}
 修正项在 $t=0$ 或 $x=0,1$ 时为零。由于 $f_0(0)=f_0(1)=0$，任意网络参数都满足初值和边界条件。训练时只需在内部配点上最小化方程残差的均方。对于方盒，边界因子 $4x(1-x)$ 替换为 $\prod_{i=1}^d 4x_i(1-x_i)$，初值替换为 $f_d$。
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[!htb]
+\small\hrule height .55pt\relax\vspace{2pt}
 \caption{用硬约束 PINN 求解漂移扩散方程}
 \label{alg:pinn}
 \textbf{输入}\quad 初值 $f_0$、系数 $a,D$、终止时刻 $T$、内部配点数 $M$ 和查询位置 $x_1,\ldots,x_Q$。\\
@@ -580,25 +615,26 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 \item 从 Adam 得到的参数出发，在同一批配点上用 L-BFGS 最小化 $L(\theta)$，至多迭代 $400$ 次。
 \item 固定 $\theta$，计算 $u_\theta(x_j,T)$，$j=1,\ldots,Q$。返回 $\theta$ 和各查询位置的结果。
 \end{enumerate}
+\vspace{2pt}\hrule height .4pt
 \end{algorithm}
 
 \experiment{pinn-train}比较软约束、硬约束及两种优化方案。初始训练均采用学习率为 $10^{-3}$ 的 Adam，训练 $2000$ 步。对每个硬约束模型，从这一阶段结束时的同一组权重出发，一组改用有限内存拟牛顿法（L-BFGS），至多迭代 $400$ 次。另一组继续运行 Adam，其步数与 L-BFGS 在线搜索中实际进行的全批量梯度计算次数相同。种子 $7$、$17$、$27$ 分别追加了 $432$、$509$、$533$ 次梯度计算。表~\ref{tab:pinn-train}在 $t=T$ 的 $63$ 个等距内点上计算绝对 RMSE，列出 Apple M3 单线程双精度运行的三种子中位数。两种继续训练的方案耗时接近，换用 L-BFGS 的误差约为继续 Adam 的 $1/25$。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{pinn-train}中约束方式和优化器的对照}
   \label{tab:pinn-train}
-  \begin{tabular}{@{}lrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
     \toprule
-    训练方案 & $t=T$ 的绝对 RMSE & 累计训练耗时（s）\\
+    训练方案 & 终态 RMSE & 训练（s）\\
     \midrule
     软约束，Adam $2000$ 步 & $5.96\times10^{-3}$ & 3.95\\
     硬约束，Adam $2000$ 步 & $5.51\times10^{-4}$ & 4.87\\
-    硬约束，按相同梯度次数继续 Adam & $3.93\times10^{-4}$ & 6.10\\
+    硬约束，等梯度次数续训 Adam & $3.93\times10^{-4}$ & 6.10\\
     硬约束，Adam 后用 L-BFGS 精修 & $1.58\times10^{-5}$ & 6.29\\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 \subsection{局部峰形初值与非负约束}
@@ -607,7 +643,7 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 \experiment{pinn-positive}固定方程、边界和计算时刻，只改变初值。基准初值经消漂移后为单一正弦模态。为考察解在局部变化较快时的数值误差，取三个与基准初值峰高相同的非负初值。记共同峰高为 $A\approx0.4452$。中央和近左边界的高斯窄峰分别取
 \[
   f_c(x)=C_c[x(1-x)]^3 \exp\!\left[-\left(\frac{x-c}{0.08}\right)^2\right],
-  \qquad c=0.5,\ 0.2,
+  \quad c=0.5,\ 0.2,
 \]
 其中 $C_c$ 分别归一化到峰高 $A$。另取中央紧支撑峰
 \[
@@ -617,39 +653,41 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 
 初值非负、边界为零时，抛物方程的最大值原理保证真解非负。式~\eqref{eq:pinn-hard} 中的修正项可以取负，因此在靠近峰形尾部、真解已经很小的位置，预测可能降到零以下。在 $t=1/32$ 时，三个峰形各用三个种子训练，九次运行均在 $63$ 个内部检查点上出现低于 $-10^{-8}$ 的预测，最小值为 $-7.16\times10^{-3}$，见图~\ref{fig:pinn-negative}。将中央窄峰预测中的负值置零后，该时刻的 RMSE 中位数由 $3.83\times10^{-3}$ 降至 $2.63\times10^{-3}$，在 $t=T$ 时的误差相同。
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.93\linewidth]{code/exp10-pinn-positive/initial_function_comparison/results/figures/report_profiles.png}
+  \includegraphics[width=\linewidth]{code/exp10-pinn-positive/initial_function_comparison/results/figures/report_profiles.png}
   \caption{左图为四种等峰高的初值。右图放大了中央窄峰在 $t=1/32$ 时的左侧尾部。}
   \label{fig:pinn-negative}
 \end{figure}
 
 为使预测在整个区间保持非负，我们将输出写成衰减的初值和非负修正项之和。设 $v$ 为以 $f_0/\int_0^1 f_0(s)\,ds$ 作密度时位置的方差，令 $k=\max(2,1.5D/v)$，取
 \begin{equation}
-  u_\theta(x,t)=e^{-kt}f_0(x)+(1-e^{-kt})\,4x(1-x)A
-    \operatorname{softplus}\bigl(F_\theta(x,t/T)\bigr),
-  \qquad \operatorname{softplus}(z)=\log(1+e^z).
+  \begin{aligned}
+    u_\theta(x,t)&=e^{-kt}f_0(x)+(1-e^{-kt})\,4x(1-x)A\\
+      &\quad \times\operatorname{softplus}\bigl(F_\theta(x,t/T)\bigr),\\
+    \operatorname{softplus}(z)&=\log(1+e^z).
+  \end{aligned}
   \label{eq:pinn-positive}
 \end{equation}
 两项在区间内均非负。在 $t=0$ 时只剩初值，在空间的两个端点处两项皆为零。此式也限制了峰衰减的速度，因为预测始终不小于 $e^{-kt}f_0(x)$。
 
 表~\ref{tab:pinn-positive}的经典差分对照采用 $N=64$、$n=256$。两种 PINN 使用相同的训练预算，即 $2000$ 步 Adam 和最多 $400$ 次 L-BFGS 迭代，误差取三个种子的中位数。非负结构使三个峰形初值的误差均下降，也消除了早期预测中的负值。在这三个算例的固定配置下，经典差分对照的误差约为 $5\times10^{-5}$，仍低于两种 PINN 的误差。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
-  \caption{\experiment{pinn-positive}在 $t=T$ 的 $63$ 个内部点上的绝对 RMSE。最后一列为 $t=1/32$ 时，改用非负结构前后出现低于 $-10^{-8}$ 的预测的运行次数。}
+  \footnotesize
+  \caption{\experiment{pinn-positive}在 $t=T$ 的 $63$ 个内部点上的绝对 RMSE（单位 $10^{-5}$）。最后一列为 $t=1/32$ 时，改用非负结构前后出现低于 $-10^{-8}$ 的预测的运行次数。}
   \label{tab:pinn-positive}
-  \begin{tabularx}{\linewidth}{@{}Yrrrrc@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrc@{}}
     \toprule
-    初值 & 显式 Euler\baseline & CN\baseline & 原硬约束 PINN & 非负 PINN & 负值运行数\\
+    初值 & 显式 Euler\baseline & CN\baseline & 原网络 & 非负网络 & 负值次数\\
     \midrule
-    光滑基准 & $1.58\times10^{-5}$ & $4.16\times10^{-5}$ & $1.58\times10^{-5}$ & $1.86\times10^{-5}$ & $0/3\to0/3$\\
-    中央窄峰 & $5.53\times10^{-5}$ & $4.42\times10^{-5}$ & $2.69\times10^{-3}$ & $6.97\times10^{-4}$ & $3/3\to0/3$\\
-    近左边界窄峰 & $4.08\times10^{-5}$ & $4.61\times10^{-5}$ & $2.03\times10^{-3}$ & $1.45\times10^{-3}$ & $3/3\to0/3$\\
-    中央紧支撑峰 & $5.40\times10^{-5}$ & $4.34\times10^{-5}$ & $5.20\times10^{-3}$ & $1.30\times10^{-3}$ & $3/3\to0/3$\\
+    光滑基准 & 1.58 & 4.16 & 1.58 & 1.86 & $0/3\to0/3$\\
+    中央窄峰 & 5.53 & 4.42 & 269 & 69.7 & $3/3\to0/3$\\
+    近左边界窄峰 & 4.08 & 4.61 & 203 & 145 & $3/3\to0/3$\\
+    中央紧支撑峰 & 5.40 & 4.34 & 520 & 130 & $3/3\to0/3$\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
   \baselinenote
 \end{table}
 
@@ -679,25 +717,25 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 \]
 我们比较 $10^{-2}$、$10^{-4}$ 和 $10^{-6}$ 三档误差上限。经典差分对照在 $N=8$ 至 $512$ 的 $12$ 档网格上改变时间步数。卷积取 $N=8,16,32$、截断倍数 $c=2,3,4,5,6,8$。随机游走每个查询点至多模拟 $16384$ 条路径。随机游走和 PINN 各用三个种子独立运行，三个结果均满足误差上限才记为达标。
 
-六种方法均在同一台 Apple M5 上单线程运行。计时从准备初值或初始化网络开始，计入推进、抽样或训练，直至得到 $t=T$ 时七个位置上的近似解。差分、卷积和游走由 R 调用 C++，耗时取七轮批量计时的中位数。PINN 在 PyTorch 中从头训练，耗时与内存取三个种子的中位数。各档配置单独启动进程，峰值驻留内存（RSS）包含解释器与数值库。
+六种方法均在同一台 Apple M5 上单线程运行。计时从准备初值或初始化网络开始，计入推进、抽样或训练，直至得到 $t=T$ 时七个位置上的近似解。差分、卷积和游走由 R 调用 C++，耗时取七轮批量计时的中位数。PINN 在 PyTorch 中从头训练，计入初始化时的一次导数预热，耗时与内存取三个种子的中位数。各档配置单独启动进程，峰值驻留内存（RSS）包含解释器与数值库。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{\experiment{one-d}在三档误差上限下的最快达标配置。每格依次为首批耗时（ms）和进程峰值 RSS（MiB）。}
   \label{tab:one-d}
-  \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
     \toprule
-    求解方法 & $E_{\rm abs}\le 10^{-2}$ & $E_{\rm abs}\le 10^{-4}$ & $E_{\rm abs}\le 10^{-6}$\\
+    误差上限 & $10^{-2}$ & $10^{-4}$ & $10^{-6}$\\
     \midrule
     反向随机游走 & 0.208 / 84.0 & 未达标 & 未达标\\
     高斯卷积 & 0.00676 / 84.0 & 0.00679 / 84.1 & 0.00681 / 83.94\\
     显式 Euler\baseline & 0.00612 / 83.8 & 0.00691 / 83.8 & 0.36314 / 83.83\\
     隐式 Euler\baseline & 0.00617 / 83.7 & 0.0440 / 83.8 & 73.103 / 83.80\\
-    Crank--Nicolson\baseline & 0.00610 / 83.8 & 0.00736 / 84.0 & 0.05634 / 83.78\\
+    CN\baseline & 0.00610 / 83.8 & 0.00736 / 84.0 & 0.05634 / 83.78\\
     PINN & 649 / 259 & 4437 / 268 & 未达标\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
   \baselinenote
 \end{table}
 
@@ -721,25 +759,25 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 
 经典显式 Euler 从初值网格出发，取 $n=N^2/16$ 步推进。全网格高斯卷积逐轴进行，按每轴的扩散系数 $D/d$ 取截断半径 $K=\lceil 6N\sqrt{2(D/d)T}\rceil$ 个网格间隔。同一轴的各条网格线共用一组卷积权重，可通过矩阵乘法同时处理。两种网格方法最后都在求得的 $t=T$ 网格上用多线性插值计算查询点的值。PINN 使用两个宽为 $32$ 的隐藏层及 $1024$ 个配点。每个维数训练三个网络，分别运行 $2000$ 步 Adam 和最多 $400$ 次 L-BFGS，并在查询点直接求值。
 
-实验在 Apple M5 上以单线程、双精度运行 PyTorch。网格方法从准备初值开始计时，直至得到全部插值结果，耗时取五轮中位数。PINN 计入网络初始化、训练和首次查询，三个种子均达标才入选，耗时与内存取三个种子的中位数。表~\ref{tab:multi-d}的内存为进程峰值 RSS。
+实验在 Apple M5 上以单线程、双精度运行 PyTorch。网格方法从准备初值开始计时，直至得到全部插值结果，耗时取五轮中位数。PINN 计入网络初始化、训练和首次查询，三个种子均达标才入选，耗时与内存取三个种子的中位数。表~\ref{tab:multi-d}的内存为进程峰值 RSS。一维 PINN 的计时止于 Adam 阶段的首次预测，RSS 则覆盖后续精修。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
-  \caption{\experiment{multi-d}的首批耗时和进程峰值内存}
+  \footnotesize
+  \caption{\experiment{multi-d}的首批耗时（ms 或 s）和进程峰值内存（MiB）}
   \label{tab:multi-d}
-  \begin{tabularx}{\linewidth}{@{}ccYYY@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccrrr@{}}
     \toprule
-    维数 & 相对 RMSE 上限 & 显式 Euler\baseline & 全网格高斯卷积 & PINN\\
+    $d$ & 上限 & 显式 Euler\baseline & 全网格卷积 & PINN\\
     \midrule
-    1 & $1\%$ & 0.099 ms / 188 MiB & 0.080 ms / 189 MiB & 3.60 s / 263 MiB\\
-    2 & $1\%$ & 0.567 ms / 188 MiB & 0.126 ms / 189 MiB & 7.39 s / 275 MiB\\
-    4 & $1\%$ & 127.44 ms / 208 MiB & 2.82 ms / 209 MiB & 13.55 s / 277 MiB\\
+    1 & $1\%$ & 0.099 ms / 188 & 0.080 ms / 189 & 3.60 s / 263\\
+    2 & $1\%$ & 0.567 ms / 188 & 0.126 ms / 189 & 7.39 s / 275\\
+    4 & $1\%$ & 127.44 ms / 208 & 2.82 ms / 209 & 13.55 s / 277\\
     6 & $1\%$ & 未达标 & 未达标 & 未达标\\
-    6 & $2\%$ & 4.98 s / 1534 MiB & 0.417 s / 1535 MiB & 21.02 s / 293 MiB\\
-    6 & $3\%$ & 0.766 s / 573 MiB & 0.142 s / 574 MiB & 21.02 s / 293 MiB\\
+    6 & $2\%$ & 4.98 s / 1534 & 0.417 s / 1535 & 21.02 s / 293\\
+    6 & $3\%$ & 0.766 s / 573 & 0.142 s / 574 & 21.02 s / 293\\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
   \baselinenote
 \end{table}
 
@@ -747,11 +785,14 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 
 在六维下取 $N=16$，显式 Euler 和卷积的相对误差分别为 $2.913\%$ 和 $2.887\%$。若把各网格节点上的近似解换成解析解，再在同一批查询点上插值，误差仍为 $2.887\%$，这表明仅由插值造成的误差就已接近完整求解的误差。加密到 $N=20$ 后，两种方法的误差降到 $1.867\%$ 和 $1.852\%$，进程峰值内存均增加到约 $1.50$ GiB。此时仅轮换存放两张双精度网格就需要约 $1.28$ GiB。若进一步加密到 $N=32$，则仅这两张数组就需要约 $19.24$ GiB。
 
-同一组六维查询上，PINN 的三个种子都达到 $2\%$ 的误差要求，峰值内存中位数为 $293$ MiB，约为两个达标网格配置的五分之一。训练使首次求解需要约 $21$ 秒，训练完成后同规模查询约需 $1.28$ 毫秒。误差上限为 $1\%$ 时，三种方法的已测六维配置均未达标。
+同一组六维查询上，PINN 三个种子的相对 RMSE 分别为 $1.660\%$、$1.890\%$、$1.918\%$，均达到 $2\%$ 的误差要求，峰值内存中位数为 $293$ MiB，约为两个达标网格配置的五分之一。训练使首次求解需要约 $21$ 秒，训练完成后同规模查询约需 $1.28$ 毫秒。误差上限为 $1\%$ 时，三种方法的已测六维配置均未达标。
 
 因此，在多维问题中，若精度要求下的网格能够放入内存，并且只需一次求解，可以优先考虑耗时较短的卷积或经典差分格式。若收紧精度要求后，所需网格超出内存预算，则可考虑 PINN。在满足目标误差的配置中，PINN 可以用较长的训练时间换取较低的峰值内存。
 
+\begingroup
+\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \bibitem{black1973}
   BLACK F, SCHOLES M. The pricing of options and corporate liabilities[J].
   Journal of Political Economy, 1973, 81(3): 637--654.
@@ -774,8 +815,10 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
   nonlinear partial differential equations[J].
   Journal of Computational Physics, 2019, 378: 686--707.
 \end{thebibliography}
+\endgroup
 
 \appendix
+\renewcommand{\theHsection}{app.\Alph{section}}
 \ctexset{
   section = {name={附录\enspace,}, number=\Alph{section}},
   subsection = {number=\Alph{section}.\arabic{subsection}}
@@ -792,21 +835,21 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 
 先固定 $D\tau/h^2=0.4$ 作联合加密。每次将空间步长减半、时间步长减至原来的四分之一，三种格式在各自网格内部节点上的 RMSE 均约降至原来的四分之一。表~\ref{tab:fd-refine}采用 Apple M3 单线程 C++ 计时的九轮中位数。计时包括工作区分配、必要的三对角矩阵分解和全部时间步。
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \small
-  \caption{\experiment{fd-refinement}的联合加密结果。每格依次为 $t=T$ 的绝对 RMSE 和耗时（微秒）。}
+  \footnotesize
+  \caption{\experiment{fd-refinement}的联合加密结果。每格为终态 RMSE（单位 $10^{-6}$）和耗时（微秒）。}
   \label{tab:fd-refine}
-  \begin{tabular}{@{}crrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrr@{}}
     \toprule
     $(N,n)$ & 显式 Euler\baseline & 隐式 Euler\baseline & CN\baseline\\
     \midrule
-    $(16,16)$ & $2.62\times10^{-4}$ / 0.202 & $1.45\times10^{-3}$ / 0.963 & $6.80\times10^{-4}$ / 1.11\\
-    $(32,64)$ & $6.40\times10^{-5}$ / 0.616 & $3.62\times10^{-4}$ / 6.91 & $1.68\times10^{-4}$ / 7.36\\
-    $(64,256)$ & $1.58\times10^{-5}$ / 2.63 & $8.99\times10^{-5}$ / 53.6 & $4.16\times10^{-5}$ / 55.1\\
-    $(128,1024)$ & $3.95\times10^{-6}$ / 19.2 & $2.24\times10^{-5}$ / 426 & $1.04\times10^{-5}$ / 441\\
+    $(16,16)$ & 262 / 0.202 & 1450 / 0.963 & 680 / 1.11\\
+    $(32,64)$ & 64.0 / 0.616 & 362 / 6.91 & 168 / 7.36\\
+    $(64,256)$ & 15.8 / 2.63 & 89.9 / 53.6 & 41.6 / 55.1\\
+    $(128,1024)$ & 3.95 / 19.2 & 22.4 / 426 & 10.4 / 441\\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
   \baselinenote
 \end{table}
 
@@ -821,60 +864,82 @@ PINN 用函数 $u_\theta(\boldsymbol x,t)$ 表示近似解。训练在选定的�
 \section{实验复现}
 \label{app:reproduce}
 
-实验编号对应表~\ref{tab:experiments}。以下命令均从 \texttt{report/} 目录运行，具体参数、随机种子及原始记录见各实验目录中的 \texttt{README.md}。核对论文数字时，从归档的逐点预测重算误差，从原计时记录读取耗时。重新训练或计时请指定新的输出目录，保留原始记录。
+实验编号见表~\ref{tab:experiments}。在 \texttt{report/} 下执行命令，重跑时指定新目录。种子、计时与误差波动见 \texttt{code/README.md}，安装和绘图步骤见仓库根目录的 \texttt{README.md}。
 
-\noindent\textbf{随机游走与卷积（实验 1 至 7）。} 在 R 控制台运行以下循环即可依次核验七项归档。
-\begin{verbatim}
-for (entry in sort(Sys.glob("code/0[1-7]-*/run.R"))) {
-  status <- system2("Rscript", c("--vanilla", entry, "archive"))
-  stopifnot(status == 0L)
-}
-\end{verbatim}
-重新模拟或计时需要 Rcpp、RcppArmadillo 以及支持 C++17 和 OpenMP 的编译器。在终端中将相应命令的 \texttt{archive} 改为 \texttt{rerun}，例如
-\begin{verbatim}
-Rscript --vanilla code/02-walk-samples/run.R rerun tmp/walk-samples
-Rscript --vanilla code/07-gaussian-parallel/run.R rerun tmp/conv-parallel
-\end{verbatim}
+\textbf{硬件与总耗时。} 实验 1--7 使用 i7-11800H，实验 9--11、14 使用 Apple M3（16 GB），实验 12、13 使用 M5（24 GB）。实验 8 使用一张 A100（40 GB）。按各批次记录估算，在原平台依次重跑约需 30--45 分钟，其中 A100 约 14 分钟，不含排队时间。
 
-\noindent\textbf{一维 PINN 与经典差分。} 下列四条命令依次核对\experiment{pinn-train}的约束与优化器对照、\experiment{pinn-positive}的四种初值和负值运行数、\experiment{pinn-centers}在未见峰位置的相对误差，以及\experiment{fd-refinement}的网格加密和误差分解。前三项只需 Python 标准库，最后一项只需基础 R。
-\begin{verbatim}
-python3 code/exp09-pinn-train/run.py archive
-python3 code/exp10-pinn-positive/run.py archive
-python3 code/exp11-pinn-centers/run.py archive
-Rscript --vanilla code/exp14-fd-refinement/run.R archive
-\end{verbatim}
+\textbf{归档核验。} 使用基础 R、Python 3.12 和 NumPy 核对误差与计时，无需 GPU。实验 12、13 沿用目录编号 08、09。
+\begingroup
+\renewcommand{\footnotesize}{\fontsize{8}{9.5}\selectfont}
+\begin{commands}
+for f in code/0[1-7]-*/run.R code/exp14-*/run.R; do
+  Rscript --vanilla "$f" archive || break
+done
+hd=code/high-dimension
+python3 "$hd/verify_results.py" "$hd/results/formal"
+for f in code/exp*/run.py; do
+  python3 "$f" archive || break
+done
+one=code/08-terminal-benchmark
+Rscript --vanilla "$one/run_classical.R" archive
+python3 "$one/pinn_benchmark.py" archive
+Rscript --vanilla code/09-dimension-budget/run.R
+\end{commands}
+\endgroup
 
-\newpage
-\noindent\textbf{重新训练一维 PINN 与重算差分解。} 原一维网络在 Apple M3 上用 Python 3.12 和双精度 PyTorch 训练。以下命令在独立的 Python 3.12 环境中安装归档所用的包版本。\experiment{pinn-positive}和\experiment{fd-refinement}还需 Rcpp 和支持 C++11 的编译器。
-\begin{verbatim}
-python3 -m pip install numpy==1.26.4 scipy==1.13.1 pandas==2.2.2 torch==2.10.0
-Rscript --vanilla -e \
-  'install.packages("Rcpp", repos="https://cloud.r-project.org")'
-\end{verbatim}
-下列命令按上一页的顺序从头运行各实验，并在求解结束后核验本次结果。
-\begin{verbatim}
+\renewcommand{\footnotesize}{\fontsize{8.3}{11.4}\selectfont}
+\textbf{随机游走、卷积与差分。} 实验 1--7、12 的传统方法需要 Rcpp、RcppArmadillo 和支持 OpenMP 的 C++17 编译器。实验 10、14 的一维差分需 Rcpp 和 C++11。原测量使用的 R 版本分别为 4.6.1（实验 1--7）、4.4.2（实验 10、14）和 4.6.2（实验 12）。下列命令依次重跑实验 1--7、12 的传统方法和实验 14。
+\begin{commands}
+Rscript --vanilla -e 'install.packages(
+  c("Rcpp","RcppArmadillo"),
+  repos="https://cloud.r-project.org")'
+for f in code/0[1-7]-*/run.R; do
+  name=$(basename "$(dirname "$f")")
+  Rscript --vanilla "$f" rerun "tmp/$name" || break
+done
+one=code/08-terminal-benchmark
+Rscript --vanilla "$one/run_classical.R" \
+  rerun tmp/one-d
+Rscript --vanilla code/exp14-fd-refinement/run.R \
+  rerun tmp/fd14
+\end{commands}
+\textbf{一维 PINN。} 实验 9--11 用独立的 Python 3.12 环境和双精度 PyTorch。重新训练的误差和耗时会受硬件、软件版本及 L-BFGS 线搜索轨迹影响。
+\begin{commands}
+python3.12 -m venv tmp/pinn
+. tmp/pinn/bin/activate
+python3 -m pip install numpy==1.26.4 scipy==1.13.1 \
+  pandas==2.2.2 torch==2.10.0
 python3 code/exp09-pinn-train/run.py rerun tmp/pinn9
 python3 code/exp10-pinn-positive/run.py rerun tmp/pinn10
 python3 code/exp11-pinn-centers/run.py rerun tmp/pinn11
-Rscript --vanilla code/exp14-fd-refinement/run.R rerun tmp/fd14
-\end{verbatim}
-\experiment{pinn-positive}先生成参考解，再计算差分解和硬约束网络的预测，随后对原预测截零并另行训练非负网络。\experiment{pinn-centers}训练完成后重新载入固定权重，在六个未参与训练的峰位置评分。即使使用相同的种子，软件版本与硬件的差异仍可能改变 L-BFGS 的线搜索过程、终态误差和运行时间。
+deactivate
+\end{commands}
+实验 10 先计算参考解、差分解及硬约束网络的预测，再对原预测截零并另行训练非负网络。实验 11 重新载入固定权重，在六个未参与训练的峰位置上评分。
 
-\noindent\textbf{显存与跨方法对照。} 以下命令依次核对\experiment{a100}的 A100 记录、\experiment{one-d}的一维七点查询和\experiment{multi-d}的一至六维对照。第一项需要 NumPy，核验已保存的显存记录无需 GPU。
-\begin{verbatim}
-python3 code/high-dimension/verify_results.py code/high-dimension/results/formal
-Rscript --vanilla code/08-terminal-benchmark/run_classical.R archive
-python3 code/08-terminal-benchmark/pinn_benchmark.py archive
-Rscript --vanilla code/09-dimension-budget/run.R
-\end{verbatim}
-重新测量\experiment{a100}需使用支持 CUDA 的 PyTorch 和双精度 GPU。\experiment{one-d}和\experiment{multi-d}在 CPU 上运行，一维对照还需前述 Rcpp、RcppArmadillo 及编译环境。
-\begin{verbatim}
-python3 code/high-dimension/run.py full tmp/a100 --device cuda
+\textbf{显存与跨方法对照。} 实验 8 在 CUDA 12.8 上使用 PyTorch 2.8.0 和 NumPy 2.3.2，实验 12、13 的 CPU 环境使用 PyTorch 2.8.0 和 NumPy 2.3.5。在两台主机上分别创建 Python 3.12 环境。先在 GPU 主机上重测显存并核验预测。
+\begin{commands}
+python3.12 -m venv tmp/gpu
+. tmp/gpu/bin/activate
+python3 -m pip install numpy==2.3.2
+python3 -m pip install torch==2.8.0 \
+  --index-url https://download.pytorch.org/whl/cu128
+python3 code/high-dimension/run.py full tmp/a100 \
+  --device cuda
 python3 code/high-dimension/verify_results.py tmp/a100
-Rscript --vanilla code/08-terminal-benchmark/run_classical.R rerun tmp/one-d
-python3 code/08-terminal-benchmark/pinn_benchmark.py rerun tmp/one-d-pinn
-python3 code/09-dimension-budget/run_comparison.py full tmp/multi-d --device cpu
-Rscript --vanilla code/09-dimension-budget/run.R tmp/multi-d tmp/multi-d-tables
-\end{verbatim}
-
+deactivate
+\end{commands}
+在 CPU 主机上测量七点查询及多维查询，保留分项计时与逐点预测。下列 RSS 采集命令支持 macOS 和 Linux。
+\begin{commands}
+python3.12 -m venv tmp/cpu
+. tmp/cpu/bin/activate
+python3 -m pip install numpy==2.3.5 torch==2.8.0
+python3 code/08-terminal-benchmark/pinn_benchmark.py \
+  rerun tmp/one-d-pinn
+multi=code/09-dimension-budget
+python3 "$multi/run_comparison.py" full tmp/multi-d \
+  --device cpu
+Rscript --vanilla "$multi/run.R" tmp/multi-d \
+  tmp/multi-d-tables
+deactivate
+\end{commands}
 \end{document}
