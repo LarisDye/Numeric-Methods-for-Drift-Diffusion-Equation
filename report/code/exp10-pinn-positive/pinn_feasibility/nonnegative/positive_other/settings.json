@@ -1,0 +1,21 @@
+{
+  "variant": "positive",
+  "cases": [
+    "near",
+    "baseline"
+  ],
+  "seeds": [
+    7,
+    17,
+    27
+  ],
+  "adam_steps": 2000,
+  "lbfgs_iterations": 400,
+  "fixed_interior": 1024,
+  "collocation_seed": 2026,
+  "dense_grid": [
+    255,
+    40
+  ],
+  "torch_version": "2.10.0"
+}

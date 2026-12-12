@@ -23,10 +23,5 @@ Started (Asia/Shanghai): 2026-11-18 10:57:27
  sysname Windows
 release 10 x64
 version build 26200
-nodename DESKTOP-1QQQHRH
 machine x86-64
-login CodexSandboxOffline
-user CodexSandboxOffline
-effective_user CodexSandboxOffline
-udomain DESKTOP-1QQQHRH 
 OMP_WAIT_POLICY: PASSIVE

@@ -7,7 +7,7 @@ code <- dirname(here)
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args)) args[1] else "archive"
 queries <- (1:7) / 8
-limits <- c(1e-2, 1e-4)
+limits <- c(1e-2, 1e-4, 1e-6, 1e-8)
 seeds <- c(7L, 17L, 27L)
 Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1,
            MKL_NUM_THREADS = 1, VECLIB_MAXIMUM_THREADS = 1)
@@ -16,7 +16,8 @@ source(file.path(code, "shared/R/problem.R"))
 candidate <- function(method, N, n = NA_integer_, M = NA_integer_, c = NA_real_) {
   data.frame(method, N, n, M, c, stringsAsFactors = FALSE)
 }
-configs <- rbind(
+# 保留首轮 21 档的编号，方便复核旧数据和比较同一配置的两次计时。
+original_configs <- rbind(
   candidate("explicit_euler", c(8,16,32,64), c(4,16,64,256)),
   candidate("implicit_euler", c(8,16,32,64), c(8,16,64,256)),
   candidate("crank_nicolson", c(8,16,32,64), c(4,8,16,32)),
@@ -24,7 +25,34 @@ configs <- rbind(
   candidate("random_walk", c(8,8,8,16), c(8,8,8,32),
             M = c(256,1024,4096,16384))
 )
+grids <- c(8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512)
+kernel_grid <- expand.grid(N = c(8, 16, 32), c = c(2, 3, 4, 5, 6, 8))
+configs <- unique(rbind(
+  original_configs,
+  candidate("explicit_euler", grids, ceiling(grids^2 / 20)),
+  candidate("explicit_euler", grids, grids^2 / 16),
+  candidate("implicit_euler", grids, grids^2 / 32),
+  candidate("implicit_euler", grids, grids^2 / 16),
+  candidate("implicit_euler", grids, grids^2 / 4),
+  candidate("crank_nicolson", grids, grids / 8),
+  candidate("crank_nicolson", grids, grids / 4),
+  candidate("crank_nicolson", grids, grids / 2),
+  candidate("gaussian", kernel_grid$N, c = kernel_grid$c),
+  candidate("random_walk", 8, 4, M = c(256, 1024, 4096, 16384)),
+  candidate("random_walk", 8, 8, M = 16384),
+  candidate("random_walk", 16, 16, M = c(1024, 4096, 16384))
+))
+rownames(configs) <- NULL
 configs$id <- seq_len(nrow(configs))
+
+# 在启动独立进程前检查步长、查询节点和每次求解的规模。
+explicit <- subset(configs, method %in% c("explicit_euler", "random_walk"))
+walk <- subset(configs, method == "random_walk")
+fd <- subset(configs, !is.na(n) & is.na(M))
+stopifnot(all(configs$N %% 8 == 0), all(explicit$N >= 2),
+          all(.05 * .5 * explicit$N^2 / explicit$n <= .5 + 1e-14),
+          all((fd$N - 1) * fd$n <= 33554432),
+          all(length(queries) * walk$n * walk$M <= 3670016))
 
 kernel_path <- function(method) {
   if (method == "random_walk") return(file.path(code,"shared/src/random_walk.cpp"))
@@ -87,9 +115,12 @@ run_worker <- function(cfg, cache, output) {
 }
 
 evaluate <- function(results, predictions, timings) {
+  if (nrow(results) == nrow(original_configs))
+    configs <- configs[seq_len(nrow(original_configs)), ]
   required <- c(names(configs),"rmse_median","rmse_max","ms","rss_mib")
   stopifnot(all(required %in% names(results)), nrow(results) == nrow(configs),
             isTRUE(all.equal(results[names(configs)],configs,check.attributes=FALSE)),
+            all(predictions$id %in% configs$id), all(timings$id %in% configs$id),
             all(is.finite(results$ms) & results$ms>0),
             all(is.finite(results$rss_mib) & results$rss_mib>0))
   for (j in results$id) {
@@ -107,13 +138,15 @@ evaluate <- function(results, predictions, timings) {
               abs(max(errors)-results$rmse_max[j])<1e-13,
               abs(median(rounds$ms)-results$ms[j])<1e-9)
   }
-  do.call(rbind,lapply(limits,function(target) {
-    do.call(rbind,lapply(unique(configs$method),function(m) {
-      matches <- results[results$method==m & results$rmse_max<=target,]
-      if (!nrow(matches)) return(data.frame(target, method=m, id=NA_integer_,
-                                            rmse_max=NA_real_, ms=NA_real_,rss_mib=NA_real_))
-      best <- matches[which.min(matches$ms),c("method","id","rmse_max","ms","rss_mib")]
-      data.frame(target,best,row.names=NULL)
+  # 保留每种方法的达标参数和七轮范围，以便核对耗时差异是否超过计时波动。
+  results$min_ms <- as.numeric(tapply(timings$ms, timings$id, min))
+  results$max_ms <- as.numeric(tapply(timings$ms, timings$id, max))
+  fields <- c("id", "N", "n", "M", "c", "rmse_max", "ms", "min_ms", "max_ms", "rss_mib")
+  do.call(rbind, lapply(limits, function(target) {
+    do.call(rbind, lapply(unique(configs$method), function(m) {
+      matches <- results[results$method == m & results$rmse_max <= target, ]
+      best <- if (nrow(matches)) which.min(matches$ms) else NA_integer_
+      data.frame(target, method = m, matches[best, fields], row.names = NULL)
     }))
   }))
 }

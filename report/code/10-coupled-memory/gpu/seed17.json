@@ -1,0 +1,11 @@
+{
+  "seed": 17,
+  "adam_steps": 800,
+  "lbfgs_limit": 160,
+  "lbfgs_iterations": 160,
+  "lbfgs_evaluations": 166,
+  "train_and_setup_seconds": 50.18243124708533,
+  "query_seconds": 0.027000416070222855,
+  "total_seconds": 50.209431663155556,
+  "peak_bytes": 73031680
+}

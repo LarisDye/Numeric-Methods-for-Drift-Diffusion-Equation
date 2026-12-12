@@ -1,6 +1,7 @@
 {
   "archive_date": "2026-11-18",
   "paths_relative_to": "guisheng-dai/",
+  "privacy_note": "Machine, user and domain identifiers omitted from environment logs. Benchmark scripts and snapshots now record only OS and architecture from Sys.info(). Checksums refer to the sanitized copies. Numerical results are unchanged.",
   "checks": {
     "walk-cost-20261118": {
       "timing_rows": 162,
@@ -287,8 +288,8 @@
     },
     {
       "path": "results/gaussian-cost-20261118/environment.txt",
-      "bytes": 918,
-      "sha256": "59568c42f035ba28fa6f8bfb1e9e4686b68ca403490641bb9682632583cb4bb2"
+      "bytes": 777,
+      "sha256": "dda87b4bf5e99c5e9733794a3976c2b633546da19c4e4d8bcc728cb9e318c505"
     },
     {
       "path": "results/gaussian-cost-20261118/plot_source_hashes.csv",
@@ -342,8 +343,8 @@
     },
     {
       "path": "results/gaussian-cost-20261118/source/08_benchmark_gaussian_cost.R",
-      "bytes": 10532,
-      "sha256": "89a92489da3528c8b512f90e6e9d7fc5efa11f29988810fffb00db34d12bf18c"
+      "bytes": 10607,
+      "sha256": "b1eb100f089b73ea8aa8ac9d639de4d41003c5aebc3942e3411a24e9f7d15776"
     },
     {
       "path": "results/gaussian-cost-20261118/source/08a_gaussian_internal_rmse.R",
@@ -393,7 +394,7 @@
     {
       "path": "results/gaussian-cost-20261118/source_hashes.csv",
       "bytes": 480,
-      "sha256": "5bf8fe1777fdcbd5ccb4ad0e682b14b1020f3d5acfc2afa49dfe80ec8cf628e2"
+      "sha256": "1761948b84deda44253538ea563959d44a08f22aaff0a6960aa3393a799af1a6"
     },
     {
       "path": "results/gaussian-cost-20261118/summary/summary.csv",
@@ -452,8 +453,8 @@
     },
     {
       "path": "results/walk-cost-20261118/environment.txt",
-      "bytes": 896,
-      "sha256": "c168377ff57afcf45b6180748a67c9530917322b6115e323769d5fe8fbd05ec2"
+      "bytes": 755,
+      "sha256": "f5ee2447862d1f213db66ee80bff2ee2d351c09c6058631dc66a3b6280ed40ba"
     },
     {
       "path": "results/walk-cost-20261118/progress.log",
@@ -492,8 +493,8 @@
     },
     {
       "path": "results/walk-cost-20261118/source/06_benchmark_walk_cost.R",
-      "bytes": 7756,
-      "sha256": "8cd369d47166401d931c83f3627cff88cda4636ab40da5b1565385e71f03176f"
+      "bytes": 7831,
+      "sha256": "4872a3fcf937dfb438c0a2c94cb1e36b8b84900233c44eb9f0ef97a3979981d1"
     },
     {
       "path": "results/walk-cost-20261118/source/07_plot_walk_cost.py",
@@ -543,7 +544,7 @@
     {
       "path": "results/walk-cost-20261118/source_hashes.csv",
       "bytes": 508,
-      "sha256": "b5197ed9cbbaffdcd096edbc6ea61a690c7e95fa172bdecd26ddf4a45f333d4a"
+      "sha256": "2d1489679c9c8721f437726827aa8defc8b566d1ae0f507b8ef252600871dedf"
     },
     {
       "path": "results/walk-cost-20261118/summary/summary.csv",
@@ -587,8 +588,8 @@
     },
     {
       "path": "scripts/06_benchmark_walk_cost.R",
-      "bytes": 7756,
-      "sha256": "8cd369d47166401d931c83f3627cff88cda4636ab40da5b1565385e71f03176f"
+      "bytes": 7831,
+      "sha256": "4872a3fcf937dfb438c0a2c94cb1e36b8b84900233c44eb9f0ef97a3979981d1"
     },
     {
       "path": "scripts/07_plot_walk_cost.py",
@@ -597,8 +598,8 @@
     },
     {
       "path": "scripts/08_benchmark_gaussian_cost.R",
-      "bytes": 10638,
-      "sha256": "23f8842f200aea4419503f57e1e289ab52a79aecea017a74ee4d4ee10cdc33ce"
+      "bytes": 10713,
+      "sha256": "05ef09a22aca15bec79b0f5d3d67ef84a598eca3e1cec9ff17d89171c4d81702"
     },
     {
       "path": "scripts/08a_gaussian_internal_rmse.R",

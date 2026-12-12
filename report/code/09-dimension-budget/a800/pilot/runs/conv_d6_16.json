@@ -1,0 +1,31 @@
+[
+  {
+    "N": 16,
+    "c": 6,
+    "K": 9,
+    "nodes": 24137569,
+    "repeats": 1,
+    "total_seconds": 0.004321955144405365,
+    "solve_seconds": 0.003709893673658371,
+    "query_seconds": 0.000612061470746994,
+    "peak_bytes": 394921472,
+    "total_seconds_repeats": [
+      0.004321955144405365
+    ],
+    "solve_seconds_repeats": [
+      0.003709893673658371
+    ],
+    "query_seconds_repeats": [
+      0.000612061470746994
+    ],
+    "peak_bytes_repeats": [
+      394921472
+    ],
+    "stage": "solve",
+    "method": "conv",
+    "d": 6,
+    "rmse": 0.0007575090036449091,
+    "relative_rmse": 0.028869573582535724,
+    "memory_kind": "cuda_allocated"
+  }
+]

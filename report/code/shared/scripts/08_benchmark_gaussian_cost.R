@@ -30,9 +30,10 @@ cfg <- list(a=.2, D=.05, T=.5, profile="main", kernel_N=512L,
   speedup="Ratio of median single-thread time to median p-thread time for the same task",
   query="All N+1 nodes including endpoints; exact reference and boundary checks outside timing")
 dput(cfg, file.path(outdir, "config.R")); saveRDS(cfg, file.path(outdir, "config.rds"))
+system_info <- Sys.info()[c("sysname", "release", "version", "machine")]
 capture.output(sessionInfo(), file=file.path(outdir, "environment.txt"))
 cat("\nStarted (Asia/Shanghai):", format(Sys.time(), tz="Asia/Shanghai"),
-    "\n", paste(names(Sys.info()), Sys.info(), collapse="\n"),
+    "\n", paste(names(system_info), system_info, collapse="\n"),
     "\n", paste(c("OMP_DYNAMIC", "OMP_MAX_ACTIVE_LEVELS", "OMP_WAIT_POLICY",
                     "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"),
                   Sys.getenv(c("OMP_DYNAMIC", "OMP_MAX_ACTIVE_LEVELS", "OMP_WAIT_POLICY",

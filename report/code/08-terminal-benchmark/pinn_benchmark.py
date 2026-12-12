@@ -14,6 +14,7 @@ from time import perf_counter
 HERE = Path(__file__).resolve().parent
 SEEDS = (7, 17, 27)
 BUDGETS = {"adam250": (250, 0), "refined": (2000, 400)}
+TARGETS = (1e-2, 1e-4, 1e-6, 1e-8)
 NODES = tuple(i / 8 for i in range(1, 8))
 
 
@@ -75,7 +76,7 @@ def check(rows):
     for budget in BUDGETS:
         subset = [r for r in rows if r["budget"] == budget]
         worst = max(float(r["rmse"]) for r in subset)
-        passed = ", ".join(f"{target:g}" for target in (0.01, 0.0001) if worst <= target)
+        passed = ", ".join(f"{target:g}" for target in TARGETS if worst <= target)
         print(f"{budget}: max-seed RMSE {worst:.6g}, passed {passed or 'none'}, "
               f"median first batch {median(float(r['total_s']) for r in subset):.5g} s, "
               f"median peak RSS {median(float(r['peak_rss_mib']) for r in subset):.2f} MiB")

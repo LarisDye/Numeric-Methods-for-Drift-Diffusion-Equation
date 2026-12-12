@@ -6,3 +6,6 @@ guisheng-dai/scripts/** -text
 guisheng-dai/config.R -text
 guisheng-dai/results/** -text
 guisheng-dai/presentation/** -text
+guisheng-dai/high-dimension/** -text
+report/code/** -text
+report/data/** -text

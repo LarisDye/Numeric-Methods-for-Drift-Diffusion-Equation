@@ -1,0 +1,10 @@
+{
+  "device": "cuda",
+  "machine": "NVIDIA A800-SXM4-80GB",
+  "torch": "2.8.0+cu128",
+  "numpy": "2.3.2",
+  "python": "3.12.3",
+  "cuda": "12.8",
+  "memory_kind": "cuda_allocated",
+  "source_sha256": "9d09d8190e9b3f139b2bc2b6e74f273bc4f9163f7b0657e051a1b74ef4bd6f3c"
+}

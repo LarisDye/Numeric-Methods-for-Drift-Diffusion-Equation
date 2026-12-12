@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "adam",
+    "adam_steps": 2000,
+    "lbfgs_iterations": 0,
+    "lbfgs_closure_evaluations": 0,
+    "setup_seconds": 0.6162088252604008,
+    "train_seconds": 68.31710714101791,
+    "query_seconds": 0.001821119338274002,
+    "warm_query_seconds": 0.0009296014904975891,
+    "total_seconds": 68.93513708561659,
+    "peak_bytes": 47447552,
+    "seed": 27,
+    "method": "pinn",
+    "d": 6,
+    "rmse": 0.0012954260658679913,
+    "relative_rmse": 0.0493702357983347,
+    "memory_kind": "cuda_allocated"
+  },
+  {
+    "stage": "lbfgs",
+    "adam_steps": 2000,
+    "lbfgs_iterations": 400,
+    "lbfgs_closure_evaluations": 472,
+    "setup_seconds": 0.6176476776599884,
+    "train_seconds": 97.58352186903358,
+    "query_seconds": 0.0015494823455810547,
+    "warm_query_seconds": 0.0012516900897026062,
+    "total_seconds": 98.20271902903914,
+    "peak_bytes": 48775680,
+    "seed": 27,
+    "method": "pinn",
+    "d": 6,
+    "rmse": 0.0004902916687976013,
+    "relative_rmse": 0.018685601545525222,
+    "memory_kind": "cuda_allocated"
+  }
+]

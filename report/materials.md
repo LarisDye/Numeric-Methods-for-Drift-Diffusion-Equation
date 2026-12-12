@@ -1,14 +1,14 @@
 # 中文报告的引用材料
 
-[打开报告草稿](report-draft.md)
+[正式论文](report.pdf) · [实验与复现](code/README.md) · [中文草稿](report-draft.md)
 
 | 要查找的内容 | 入口 |
 | --- | --- |
 | 一维随机游走与卷积的七项数值实验 | [实验索引、参数和运行命令](code/README.md) |
-| 第 6 节固定误差上限的对照实验 | [一维六种方法](code/08-terminal-benchmark/README.md) · [升维的时间与显存](code/09-dimension-budget/README.md) · [可分离初值的六维卷积](code/10-separable-convolution/README.md) |
+| 第 6 节固定误差上限的对照实验 | [一维六种方法](code/08-terminal-benchmark/README.md) · [一至六维的时间与内存](code/09-dimension-budget/README.md) · [草稿补充的十二维内存下界与 PINN 实测](code/10-coupled-memory/README.md) |
 | 显式 Euler 与 PINN 的高维对照 | [实验报告](code/high-dimension/REPORT.md) · [复现说明](code/high-dimension/README.md) · [正式结果](code/high-dimension/results/formal/summary.csv) |
 | 误差、计算量和内存推导 | [误差推导](theory/01-accuracy.md) · [计算与存储开销](theory/02-computational-cost.md) |
-| 图和演示材料 | [正文示意图](figures/) · [汇报幻灯片](presentation/slides.pdf) · [反向随机游走动画](presentation/backward_walk_animation.gif) |
+| 图和演示材料 | [正文示意图](figures/) · [团队展示](slides.pdf) · [游走与卷积分稿](presentation/slides.pdf) · [反向随机游走动画](presentation/backward_walk_animation.gif) |
 | 一维实验的数据来源 | [原始批次记录](data/original/) · [差分与 PINN 的对照数据](data/baselines/) |
 | 参考文献 | [Black–Scholes 论文](references/black-scholes-1973.pdf) · [CMU 概率论讲义](references/cmu-advanced-probability-lecture-20.pdf) · [香港中文大学讲义题录](references/cuhk-mmat5030-lecture-8.md) |
 

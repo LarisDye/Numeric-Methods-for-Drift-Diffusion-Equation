@@ -1,0 +1,24 @@
+{
+  "d1": {
+    "residual_max": 1.1102230246251565e-16,
+    "initial_error": 0.0,
+    "face_max": 1.6573792142741818e-17
+  },
+  "d2": {
+    "residual_max": 8.326672684688674e-17,
+    "initial_error": 0.0,
+    "face_max": 1.656064367817468e-17
+  },
+  "d4": {
+    "residual_max": 5.551115123125783e-17,
+    "initial_error": 0.0,
+    "face_max": 1.6485353303392293e-17
+  },
+  "d6": {
+    "residual_max": 6.938893903907228e-18,
+    "initial_error": 0.0,
+    "face_max": 9.48605761379637e-18
+  },
+  "original_1d_node_rmse": 1.5848429706356446e-05,
+  "two_dimensional_pinn_smoke": "passed"
+}

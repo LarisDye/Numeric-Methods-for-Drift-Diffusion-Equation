@@ -21,9 +21,10 @@ cfg <- list(a=.2, D=.05, T=.5, query_x=.5, q=1L, grid_M=16384L,
   excluded="Compilation, context and seed preparation, warmup, gc, checks, file I/O",
   serial_baseline="Identical C++ source compiled without the OpenMP plugin; identical R wrapper")
 dput(cfg, file.path(outdir, "config.R")); saveRDS(cfg, file.path(outdir, "config.rds"))
+system_info <- Sys.info()[c("sysname", "release", "version", "machine")]
 capture.output(sessionInfo(), file=file.path(outdir, "environment.txt"))
 cat("\nStarted (Asia/Shanghai):", format(Sys.time(), tz="Asia/Shanghai"),
-  "\n", paste(names(Sys.info()), Sys.info(), collapse="\n"),
+  "\n", paste(names(system_info), system_info, collapse="\n"),
   "\nOMP_WAIT_POLICY:", Sys.getenv("OMP_WAIT_POLICY"),
   file=file.path(outdir, "environment.txt"), append=TRUE)
 

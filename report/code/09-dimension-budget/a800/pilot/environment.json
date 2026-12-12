@@ -1,0 +1,47 @@
+{
+  "device": "cuda",
+  "mode": "pilot",
+  "start_utc": "2026-12-12T07:23:37.000497+00:00",
+  "python": "3.12.3",
+  "system": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+  "torch": "2.8.0+cu128",
+  "numpy": "2.3.2",
+  "cuda": "12.8",
+  "cpu_threads": 1,
+  "source_sha256": {
+    "run.py": "54d7613a78f720fc5fb9731937de8c69e6de2c30615818384f0cf09a229bcf3a",
+    "fd_solver.py": "0f97d7fe169eb4af4feb7c7eba55967464520644021bc229b45fde67f72d35dd",
+    "pinn_solver.py": "50e5d4e3706ea7d809fb93d6bea9562044c218d7aaa3c059d45ba9aa5ac6a9ee",
+    "problem.py": "9b2dbc58caacf691d46c796f077f19c5e7e8fbc7706ee55918ed997355006e93",
+    "run_comparison.py": "d454d09c2a7ab536499cdce099224d60ad4d42231913f693462b97c1b71699a4",
+    "convolution_solver.py": "707bcfa98e73b0504aa6f4c99e01fd04e7c92aecafb57891cd9ff6e3fc26f64d"
+  },
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "gpu_capacity_bytes": 85093777408,
+  "gpu_driver": "580.126.09",
+  "machine": "x86_64",
+  "memory_kind": "cuda_allocated",
+  "grids": {
+    "1": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "2": [
+      8,
+      16,
+      32
+    ],
+    "4": [
+      8,
+      16,
+      32
+    ],
+    "6": [
+      8,
+      16,
+      20
+    ]
+  }
+}
