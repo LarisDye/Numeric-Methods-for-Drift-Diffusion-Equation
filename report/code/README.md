@@ -76,7 +76,7 @@ Rscript --vanilla code/06-gaussian-kernel/run.R rerun tmp/06-rerun
 
 ## 从头重跑的环境
 
-实验 1–7 的正式记录使用 Windows 11、R 4.6.1、Rcpp 1.1.2、RcppArmadillo 15.6.0-1 和 Rtools 的 GCC。核验这七项归档只需基础 R。完整重测需要可供 R 使用的 C++17 编译器和 OpenMP。实验 05、07 会在并行区检查实际获得的 1、2、4、8 个线程。已配置编译器后，可在 R 中安装两个依赖包。实验 8–14 的平台、依赖版本与安装命令见[项目总览](../../README.md)。
+实验 1–7 的正式记录使用 Windows 11、R 4.6.1、Rcpp 1.1.2、RcppArmadillo 15.6.0-1 和 Rtools 的 GCC。核验这七项归档只需基础 R。完整重测需要可供 R 使用的 C++17 编译器和 OpenMP。实验 05、07 会在并行区检查实际获得的 1、2、4、8 个线程。已配置编译器后，可在 R 中安装两个依赖包。实验 8–14 的平台、依赖版本与安装命令见[提交材料说明](../README.md)和[安装与重跑命令](https://github.com/LarisDye/Numeric-Methods-for-Drift-Diffusion-Equation/blob/ffc715cfa03e0cfe4cb23c23efc749138973d435/README.md#从头运行)。
 
 ```r
 install.packages(c("Rcpp", "RcppArmadillo"), repos = "https://cloud.r-project.org")

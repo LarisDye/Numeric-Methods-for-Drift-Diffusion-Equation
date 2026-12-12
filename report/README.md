@@ -4,6 +4,8 @@
 
 本目录包含正式论文、源文件和复现论文表 1 所列 14 项实验的材料。单独复制本目录即可核验归档。论文以 `report.tex` 为准，`report-draft.md` 是早期草稿。[游走与卷积分稿](presentation/slides.pdf)仅供实验 1–7 的页码索引使用。
 
+**论文与实验代码的最终 commit ID**　[`ffc715cfa03e0cfe4cb23c23efc749138973d435`](https://github.com/LarisDye/Numeric-Methods-for-Drift-Diffusion-Equation/commit/ffc715cfa03e0cfe4cb23c23efc749138973d435)
+
 ## 分工
 
 - 戴桂升负责反向随机游走、奇延拓卷积、R 与 C++ 对照、OpenMP 并行和性能实验，并整理多维显存与跨方法比较。

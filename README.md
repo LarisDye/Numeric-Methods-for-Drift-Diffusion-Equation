@@ -6,6 +6,10 @@
 
 ## 正式提交与历史版本
 
+**论文与实验代码的最终 commit ID**　[`ffc715cfa03e0cfe4cb23c23efc749138973d435`](https://github.com/LarisDye/Numeric-Methods-for-Drift-Diffusion-Equation/commit/ffc715cfa03e0cfe4cb23c23efc749138973d435)
+
+登记版本号的后续提交只更新 README。两份报告的 SHA-256 均为 `d1b17bf4e0f9eea84204fadaac950e03075440dec6ebe83e91f48ba367541703`。
+
 [`report/`](report/) 是正式提交目录，可单独导出。复现按论文表 1 的顺序编号，[附录 B](report/report.pdf#page=8)列出了核验与重跑命令。
 
 | 材料 | 用途 |
